@@ -2,10 +2,10 @@
 # =============================================================================
 # Prumo — instalador idempotente para Debian 13 (Trixie)
 #
-# Instala e configura: Apache2 (mod_rewrite, mod_headers, mod_ssl) + PHP 8.3+,
-# PostgreSQL (papéis com menor privilégio), Postfix (envio local seguro, com
-# relayhost SMTP opcional e DKIM opcional), .env com segredos gerados,
-# permissões de diretórios, VirtualHost e tarefa de manutenção diária.
+# Instala e configura: Apache2 (mod_rewrite, mod_headers, mod_ssl, mod_remoteip)
+# + PHP 8.3+, PostgreSQL (papéis com menor privilégio), .env com segredos
+# gerados, permissões de diretórios, VirtualHost e tarefa de manutenção diária.
+# O envio de e-mail é feito pelo SMTP cadastrado no painel (Admin > E-mail).
 #
 # Pode ser executado várias vezes: não recria o que já existe e preserva
 # senhas, chaves, uploads e mídias privadas.
@@ -13,6 +13,10 @@
 # Uso (uma linha, sem clonar nada):
 #   curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
 #     | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org
+#
+# Atrás de Cloudflare / NAT (HTTPS termina na Cloudflare, origem só em HTTP:80):
+#   curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
+#     | sudo bash -s -- --domain prumo.exemplo.org --cloudflare
 #
 # Uso a partir de um clone do repositório:
 #   sudo ./install.sh --domain prumo.exemplo.org --email voce@exemplo.org
@@ -22,14 +26,13 @@
 #
 # Opções:
 #   --domain NOME            domínio público (obrigatório)
-#   --email ENDEREÇO         contato do administrador (Let's Encrypt e avisos)
+#   --email ENDEREÇO         contato do administrador (Let's Encrypt)
 #   --app-dir CAMINHO        destino da aplicação (padrão: /var/www/prumo)
-#   --mail-from ENDEREÇO     remetente dos e-mails (padrão: no-reply@DOMÍNIO)
-#   --relayhost HOST:PORTA   relay SMTP autenticado, ex.: [smtp.provedor.com]:587
-#   --relay-user USUÁRIO     usuário do relay
-#   --relay-password SENHA   senha do relay (ou variável PRUMO_RELAY_PASSWORD)
-#   --dkim                   instala OpenDKIM e gera a chave de assinatura
-#   --certbot                emite certificado Let's Encrypt (requer DNS apontado)
+#   --cloudflare             servidor atrás de Cloudflare/NAT: VirtualHost só em
+#                            HTTP:80, sem redirecionar para HTTPS, IP real do
+#                            visitante via CF-Connecting-IP (alias: --behind-proxy)
+#   --certbot                emite certificado Let's Encrypt (requer DNS apontado;
+#                            ignorado com --cloudflare)
 #   --skip-packages          não executa apt-get (útil em reexecuções rápidas)
 #   --ref NOME               branch ou tag a baixar no modo curl (padrão: main)
 #
@@ -70,11 +73,7 @@ cd /
 DOMAIN="${PRUMO_DOMAIN:-}"
 ADMIN_EMAIL="${PRUMO_EMAIL:-}"
 APP_DIR="${PRUMO_APP_DIR:-/var/www/prumo}"
-MAIL_FROM="${PRUMO_MAIL_FROM:-}"
-RELAYHOST="${PRUMO_RELAYHOST:-}"
-RELAY_USER="${PRUMO_RELAY_USER:-}"
-RELAY_PASSWORD="${PRUMO_RELAY_PASSWORD:-}"
-WITH_DKIM=0
+BEHIND_PROXY="${PRUMO_CLOUDFLARE:-0}"
 WITH_CERTBOT=0
 SKIP_PACKAGES=0
 
@@ -88,11 +87,11 @@ while [[ $# -gt 0 ]]; do
     --domain)          DOMAIN="${2:?}"; shift 2 ;;
     --email)           ADMIN_EMAIL="${2:?}"; shift 2 ;;
     --app-dir)         APP_DIR="${2:?}"; shift 2 ;;
-    --mail-from)       MAIL_FROM="${2:?}"; shift 2 ;;
-    --relayhost)       RELAYHOST="${2:?}"; shift 2 ;;
-    --relay-user)      RELAY_USER="${2:?}"; shift 2 ;;
-    --relay-password)  RELAY_PASSWORD="${2:?}"; shift 2 ;;
-    --dkim)            WITH_DKIM=1; shift ;;
+    --cloudflare|--behind-proxy) BEHIND_PROXY=1; shift ;;
+    # Opções antigas do Postfix: aceitas e ignoradas (e-mail agora é só via SMTP do painel).
+    --mail-from|--relayhost|--relay-user|--relay-password)
+                       warn "$1 foi removida: configure o SMTP em Admin > E-mail"; shift 2 ;;
+    --dkim)            warn "--dkim foi removida: o DKIM fica a cargo do provedor SMTP"; shift ;;
     --certbot)         WITH_CERTBOT=1; shift ;;
     --skip-packages)   SKIP_PACKAGES=1; shift ;;
     --ref)             REF="${2:?}"; shift 2 ;;
@@ -111,10 +110,12 @@ fi
 [[ -n "$DOMAIN" ]] || die "informe --domain"
 [[ "$DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] || die "domínio inválido: $DOMAIN"
 [[ "$APP_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "--app-dir inválido"
-MAIL_FROM="${MAIL_FROM:-no-reply@$DOMAIN}"
-[[ -n "$ADMIN_EMAIL" ]] || ADMIN_EMAIL="$MAIL_FROM"
-if [[ -n "$RELAYHOST" && ( -z "$RELAY_USER" || -z "$RELAY_PASSWORD" ) ]]; then
-  die "--relayhost exige --relay-user e --relay-password"
+if (( BEHIND_PROXY && WITH_CERTBOT )); then
+  warn "--certbot ignorado com --cloudflare: o HTTPS é feito pela Cloudflare"
+  WITH_CERTBOT=0
+fi
+if (( WITH_CERTBOT )) && [[ -z "$ADMIN_EMAIL" ]]; then
+  die "--certbot exige --email"
 fi
 
 if [[ -r /etc/os-release ]]; then
@@ -160,17 +161,12 @@ fi
 # --------------------------------------------------------------- 1. pacotes
 install_packages() {
   log "Instalando pacotes"
-  echo "postfix postfix/main_mailer_type select Internet Site" | debconf-set-selections
-  echo "postfix postfix/mailname string $DOMAIN" | debconf-set-selections
-
   local pkgs=(
     apache2 libapache2-mod-php
     php php-cli php-pgsql php-gd php-mbstring
     postgresql postgresql-client
-    postfix libsasl2-modules bsd-mailx
-    ssl-cert ca-certificates openssl rsync cron
+    ssl-cert ca-certificates openssl rsync cron curl
   )
-  (( WITH_DKIM ))    && pkgs+=(opendkim opendkim-tools)
   (( WITH_CERTBOT )) && pkgs+=(certbot python3-certbot-apache)
 
   apt-get update -qq
@@ -179,10 +175,9 @@ install_packages() {
 if (( SKIP_PACKAGES )); then
   # --skip-packages só vale se tudo já estiver instalado; senão instala mesmo assim.
   missing=()
-  for bin in php psql apache2ctl postconf rsync openssl; do
+  for bin in php psql apache2ctl rsync openssl; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
   done
-  (( WITH_DKIM ))    && ! command -v opendkim-genkey >/dev/null 2>&1 && missing+=(opendkim-genkey)
   (( WITH_CERTBOT )) && ! command -v certbot >/dev/null 2>&1 && missing+=(certbot)
   if (( ${#missing[@]} )); then
     warn "--skip-packages ignorado: faltam ${missing[*]}; instalando pacotes"
@@ -240,10 +235,11 @@ env_default DB_PORT 5432
 env_default DB_NAME "$DB_NAME"
 env_default DB_USER "$DB_APP"
 env_default DB_PASSWORD "$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 40)"
-env_default MAIL_TRANSPORT sendmail
-env_default MAIL_FROM "$MAIL_FROM"
+env_default MAIL_TRANSPORT smtp
+env_default MAIL_FROM "no-reply@$DOMAIN"
 env_default MAIL_FROM_NAME Prumo
-env_default SENDMAIL_PATH /usr/sbin/sendmail
+# Instalações antigas usavam o Postfix local: passa a usar o SMTP do painel.
+sed -i -E 's/^MAIL_TRANSPORT=sendmail$/MAIL_TRANSPORT=smtp/; /^SENDMAIL_PATH=/d' "$ENV_FILE"
 env_default SESSION_SECURE true
 DB_PASSWORD="$(env_get DB_PASSWORD)"
 [[ -n "$DB_PASSWORD" ]] || die "DB_PASSWORD vazio em $ENV_FILE"
@@ -334,23 +330,48 @@ chmod 0640 "$APP_DIR/public/uploads/branding/.htaccess"
 
 # --------------------------------------------------------------- 7. Apache
 log "Configurando Apache2"
-a2enmod -q rewrite headers ssl >/dev/null
+a2enmod -q rewrite headers ssl remoteip >/dev/null
 a2enmod -q "php$PHP_VERSION" >/dev/null 2>&1 || true
 a2dismod -q -f autoindex status >/dev/null 2>&1 || true
 
-SSL_CERT="/etc/ssl/certs/ssl-cert-snakeoil.pem"
-SSL_KEY="/etc/ssl/private/ssl-cert-snakeoil.key"
-if [[ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
-  SSL_CERT="/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
-  SSL_KEY="/etc/letsencrypt/live/$DOMAIN/privkey.pem"
-fi
-[[ -f "$SSL_CERT" ]] || make-ssl-cert generate-default-snakeoil --force-overwrite
+if (( BEHIND_PROXY )); then
+  log "Modo Cloudflare/NAT: origem em HTTP:80, HTTPS na Cloudflare"
+  # Faixas de IP da Cloudflare (atualizadas na hora; lista embutida como reserva).
+  CF_V4="$(curl -fsS --max-time 10 https://www.cloudflare.com/ips-v4 2>/dev/null || true)"
+  CF_V6="$(curl -fsS --max-time 10 https://www.cloudflare.com/ips-v6 2>/dev/null || true)"
+  if ! grep -qE '^[0-9.]+/[0-9]+$' <<<"$CF_V4"; then
+    CF_V4="173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22"
+  fi
+  if ! grep -qE '^[0-9a-f:]+/[0-9]+$' <<<"$CF_V6"; then
+    CF_V6="2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32"
+  fi
+  CF_RANGES="$(echo $CF_V4 $CF_V6 | tr -s ' \n' ' ')"
+  # Só aceita os cabeçalhos de protocolo quando a conexão vem da Cloudflare.
+  CF_EXPR=""
+  for r in $CF_RANGES; do
+    [[ "$r" =~ ^[0-9A-Fa-f:.]+/[0-9]+$ ]] || continue
+    CF_EXPR+="${CF_EXPR:+ || }%{CONN_REMOTE_ADDR} -ipmatch '$r'"
+  done
+  sed -e "s#{{DOMAIN}}#$DOMAIN#g" \
+      -e "s#{{APP_DIR}}#$APP_DIR#g" \
+      -e "s#{{CF_RANGES}}#$CF_RANGES#g" \
+      -e "s#{{CF_EXPR}}#$CF_EXPR#g" \
+      "$APP_DIR/config/apache/prumo-cloudflare.conf.template" > /etc/apache2/sites-available/prumo.conf
+else
+  SSL_CERT="/etc/ssl/certs/ssl-cert-snakeoil.pem"
+  SSL_KEY="/etc/ssl/private/ssl-cert-snakeoil.key"
+  if [[ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]]; then
+    SSL_CERT="/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
+    SSL_KEY="/etc/letsencrypt/live/$DOMAIN/privkey.pem"
+  fi
+  [[ -f "$SSL_CERT" ]] || make-ssl-cert generate-default-snakeoil --force-overwrite
 
-sed -e "s#{{DOMAIN}}#$DOMAIN#g" \
-    -e "s#{{APP_DIR}}#$APP_DIR#g" \
-    -e "s#{{SSL_CERT}}#$SSL_CERT#g" \
-    -e "s#{{SSL_KEY}}#$SSL_KEY#g" \
-    "$APP_DIR/config/apache/prumo.conf.template" > /etc/apache2/sites-available/prumo.conf
+  sed -e "s#{{DOMAIN}}#$DOMAIN#g" \
+      -e "s#{{APP_DIR}}#$APP_DIR#g" \
+      -e "s#{{SSL_CERT}}#$SSL_CERT#g" \
+      -e "s#{{SSL_KEY}}#$SSL_KEY#g" \
+      "$APP_DIR/config/apache/prumo.conf.template" > /etc/apache2/sites-available/prumo.conf
+fi
 
 cat > /etc/apache2/conf-available/prumo-hardening.conf <<'CONF'
 # Prumo — gerado por install.sh
@@ -365,92 +386,7 @@ apache2ctl configtest
 systemctl enable apache2 >/dev/null 2>&1 || true
 systemctl reload apache2 2>/dev/null || systemctl restart apache2
 
-# --------------------------------------------------------------- 8. Postfix
-log "Configurando Postfix (envio local seguro)"
-echo "$DOMAIN" > /etc/mailname
-DB_TYPE="$(postconf -h default_database_type)"
-postconf -e \
-  "myhostname = $DOMAIN" \
-  "myorigin = /etc/mailname" \
-  "mydestination = localhost" \
-  "inet_interfaces = loopback-only" \
-  "inet_protocols = all" \
-  "mynetworks = 127.0.0.0/8 [::1]/128" \
-  "smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination" \
-  "disable_vrfy_command = yes" \
-  "smtpd_banner = \$myhostname ESMTP" \
-  "smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt" \
-  "smtp_tls_loglevel = 1" \
-  "message_size_limit = 10240000"
-
-if [[ -n "$RELAYHOST" ]]; then
-  log "Usando relayhost $RELAYHOST com autenticação SASL e TLS obrigatório"
-  printf '%s %s:%s\n' "$RELAYHOST" "$RELAY_USER" "$RELAY_PASSWORD" > /etc/postfix/sasl_passwd
-  chmod 0600 /etc/postfix/sasl_passwd
-  postmap "$DB_TYPE:/etc/postfix/sasl_passwd"
-  chmod 0600 /etc/postfix/sasl_passwd*
-  postconf -e \
-    "relayhost = $RELAYHOST" \
-    "smtp_sasl_auth_enable = yes" \
-    "smtp_sasl_password_maps = $DB_TYPE:/etc/postfix/sasl_passwd" \
-    "smtp_sasl_security_options = noanonymous" \
-    "smtp_sasl_tls_security_options = noanonymous" \
-    "smtp_tls_security_level = encrypt"
-else
-  postconf -e "relayhost =" "smtp_sasl_auth_enable = no" "smtp_tls_security_level = may"
-fi
-
-DKIM_TXT=""
-if (( WITH_DKIM )); then
-  log "Configurando OpenDKIM (seletor 'prumo')"
-  KEY_DIR="/etc/opendkim/keys/$DOMAIN"
-  mkdir -p "$KEY_DIR"
-  if [[ ! -f "$KEY_DIR/prumo.private" ]]; then
-    opendkim-genkey -b 2048 -s prumo -d "$DOMAIN" -D "$KEY_DIR"
-  fi
-  chown -R opendkim:opendkim /etc/opendkim
-  chmod 0700 "$KEY_DIR"
-  chmod 0600 "$KEY_DIR/prumo.private"
-  [[ -f /etc/opendkim.conf.orig ]] || cp /etc/opendkim.conf /etc/opendkim.conf.orig 2>/dev/null || true
-  cat > /etc/opendkim.conf <<CONF
-# Prumo — gerado por install.sh
-Syslog              yes
-UMask               007
-Mode                s
-Canonicalization    relaxed/simple
-Domain              $DOMAIN
-Selector            prumo
-KeyFile             $KEY_DIR/prumo.private
-Socket              inet:8891@127.0.0.1
-PidFile             /run/opendkim/opendkim.pid
-OversignHeaders     From
-UserID              opendkim
-CONF
-  # No Debian, /etc/default/opendkim pode definir SOCKET e o systemd o passa
-  # por linha de comando (sobrepondo o .conf): alinha os dois.
-  if [[ -f /etc/default/opendkim ]]; then
-    if grep -qE '^SOCKET=' /etc/default/opendkim; then
-      sed -i -E 's|^SOCKET=.*|SOCKET=inet:8891@127.0.0.1|' /etc/default/opendkim
-    else
-      echo 'SOCKET=inet:8891@127.0.0.1' >> /etc/default/opendkim
-    fi
-  fi
-  [[ -x /lib/opendkim/opendkim.service.generate ]] && /lib/opendkim/opendkim.service.generate || true
-  systemctl daemon-reload || true
-  systemctl enable opendkim >/dev/null 2>&1 || true
-  systemctl restart opendkim
-  postconf -e \
-    "milter_default_action = accept" \
-    "milter_protocol = 6" \
-    "smtpd_milters = inet:127.0.0.1:8891" \
-    "non_smtpd_milters = inet:127.0.0.1:8891"
-  DKIM_TXT="$(tr -d '\n' < "$KEY_DIR/prumo.txt" | sed -E 's/.*\( *//; s/ *\).*//; s/"[[:space:]]*"//g; s/"//g')"
-fi
-
-systemctl enable postfix >/dev/null 2>&1 || true
-systemctl restart postfix
-
-# ---------------------------------------------------------- 9. certificado
+# ---------------------------------------------------------- 8. certificado
 if (( WITH_CERTBOT )); then
   log "Emitindo certificado Let's Encrypt para $DOMAIN"
   if (umask 022; certbot certonly --webroot -w "$APP_DIR/public" -d "$DOMAIN" \
@@ -467,7 +403,7 @@ if (( WITH_CERTBOT )); then
   fi
 fi
 
-# ----------------------------------------------------- 10. manutenção (cron)
+# ------------------------------------------------------ 9. manutenção (cron)
 cat > /etc/cron.d/prumo <<CRON
 # Prumo — limpeza diária de tentativas de login e tokens expirados
 SHELL=/bin/sh
@@ -476,8 +412,6 @@ CRON
 chmod 0644 /etc/cron.d/prumo
 
 # ------------------------------------------------------------------ resumo
-PUBLIC_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
-MAIL_DOMAIN="${MAIL_FROM#*@}"
 cat <<INFO
 
 ============================================================================
@@ -492,29 +426,26 @@ cat <<INFO
    Ou crie o administrador pela linha de comando:
      sudo -u $WEB_USER php $APP_DIR/bin/prumo create-admin "Seu Nome" voce@exemplo.org
 
- TESTE DE E-MAIL
+ E-MAIL
+   Entre como administrador e configure o SMTP em Admin > E-mail
+   (https://$DOMAIN/admin/email). Sem isso, boas-vindas e recuperação de
+   senha não são enviadas. Depois, teste também pela linha de comando:
      sudo -u $WEB_USER php $APP_DIR/bin/prumo test-mail voce@exemplo.org
-     journalctl -u postfix -f
-
- DNS PARA BOA ENTREGA DE E-MAIL (domínio do remetente: $MAIL_DOMAIN)
-   SPF   (TXT em $MAIL_DOMAIN):   v=spf1 a mx ip4:${PUBLIC_IP:-SEU.IP.PUBLICO} ~all
 INFO
-if [[ -n "$RELAYHOST" ]]; then
-  echo "         (inclua também o mecanismo 'include:' indicado pelo seu provedor de relay)"
-fi
-if [[ -n "$DKIM_TXT" ]]; then
-  echo "   DKIM  (TXT em prumo._domainkey.$DOMAIN):"
-  echo "         $DKIM_TXT"
-else
-  echo "   DKIM  rode novamente com --dkim para gerar a chave (ou use a do seu relay)."
-fi
+if (( BEHIND_PROXY )); then
 cat <<INFO
-   DMARC (TXT em _dmarc.$MAIL_DOMAIN):  v=DMARC1; p=none; rua=mailto:$ADMIN_EMAIL
-   PTR   peça ao provedor da VPS o DNS reverso de ${PUBLIC_IP:-SEU.IP} -> $DOMAIN
-         (o myhostname do Postfix já é $DOMAIN). Muitas VPS bloqueiam a
-         porta 25 de saída: nesse caso use --relayhost.
-============================================================================
+
+ CLOUDFLARE / NAT
+   - Esta máquina atende só HTTP na porta 80. Encaminhe a porta pública
+     (ex.: 8013) do roteador para $(hostname -I 2>/dev/null | awk '{print $1}'):80.
+   - Registro DNS de $DOMAIN: proxied (nuvem laranja).
+   - SSL/TLS da Cloudflare: "Flexible" (a origem não tem HTTPS) e ative
+     "Always Use HTTPS" para redirecionar http -> https na borda.
+   - O IP real do visitante vem do cabeçalho CF-Connecting-IP (mod_remoteip),
+     só aceito quando a conexão chega pelas faixas de IP da Cloudflare.
 INFO
+fi
+echo "============================================================================"
 }
 
 usage() {
@@ -522,22 +453,19 @@ usage() {
 Prumo — instalador para Debian 13
 
   curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
-    | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org [opções]
-
-  sudo ./install.sh --domain prumo.exemplo.org --email voce@exemplo.org [opções]
+    | sudo bash -s -- --domain prumo.exemplo.org [opções]
 
 Opções:
   --domain NOME            domínio público (obrigatório; perguntado se faltar)
-  --email ENDEREÇO         contato do administrador (Let's Encrypt e avisos)
+  --email ENDEREÇO         contato do administrador (Let's Encrypt)
   --app-dir CAMINHO        destino da aplicação (padrão: /var/www/prumo)
-  --mail-from ENDEREÇO     remetente dos e-mails (padrão: no-reply@DOMÍNIO)
-  --relayhost HOST:PORTA   relay SMTP autenticado, ex.: [smtp.provedor.com]:587
-  --relay-user USUÁRIO     usuário do relay
-  --relay-password SENHA   senha do relay (ou variável PRUMO_RELAY_PASSWORD)
-  --dkim                   instala OpenDKIM e gera a chave de assinatura
-  --certbot                emite certificado Let's Encrypt (requer DNS apontado)
-  --skip-packages          não executa apt-get
+  --cloudflare             atrás de Cloudflare/NAT: só HTTP:80, sem redirecionar,
+                           IP real via CF-Connecting-IP (alias: --behind-proxy)
+  --certbot                emite certificado Let's Encrypt (sem --cloudflare)
+  --skip-packages          não executa apt-get (instala se faltar algo)
   --ref NOME               branch ou tag a baixar no modo curl (padrão: main)
+
+E-mail: configure o SMTP em Admin > E-mail depois de instalar.
 USAGE
 }
 

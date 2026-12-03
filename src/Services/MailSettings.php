@@ -9,7 +9,7 @@ use Prumo\Repositories\SettingsRepository;
 
 /**
  * Configuração de envio de e-mail (tabela site_settings, chaves smtp_*).
- * Sem host SMTP configurado, o envio usa o Postfix local.
+ * Sem host SMTP configurado, o envio de e-mails fica desativado.
  */
 final class MailSettings
 {

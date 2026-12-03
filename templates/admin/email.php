@@ -8,7 +8,7 @@ $verify = $old ? !empty($old['verify_tls']) : (bool) $smtp['verify_tls'];
   <div>
     <h1>E-mail (SMTP)</h1>
     <p class="muted">Servidor usado para boas-vindas e recuperação de senha. Use um provedor externo (Gmail, Microsoft 365,
-       Zoho, SendGrid, Mailgun, Amazon SES…) ou deixe o <strong>Host SMTP vazio</strong> para enviar pelo Postfix local deste servidor.</p>
+       Zoho, SendGrid, Mailgun, Amazon SES…) ou o servidor da sua própria hospedagem. Sem host SMTP, nenhum e-mail é enviado.</p>
   </div>
 </section>
 
@@ -17,7 +17,7 @@ $verify = $old ? !empty($old['verify_tls']) : (bool) $smtp['verify_tls'];
     <?php if ($smtp['host'] !== ''): ?>
       Envio atual: <strong>SMTP externo</strong> (<?= e($smtp['host']) ?>:<?= (int) $smtp['port'] ?>) · remetente <?= e($sender[1]) ?> &lt;<?= e($sender[0]) ?>&gt;
     <?php else: ?>
-      Envio atual: <strong>Postfix local</strong> · remetente <?= e($sender[1]) ?> &lt;<?= e($sender[0]) ?>&gt;
+      Envio atual: <strong>desativado</strong> · preencha o servidor SMTP abaixo para enviar boas-vindas e recuperação de senha.
     <?php endif; ?>
   </p>
 

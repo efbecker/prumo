@@ -2,8 +2,8 @@
 
 Plataforma web **open-source, multiusuário e auto-hospedada** de jogos e atividades terapêuticas para crianças no espectro autista, fundamentada na **Análise do Comportamento Aplicada (ABA)** e no protocolo **AFLS** (*Assessment of Functional Living Skills*).
 
-- **Stack:** Debian 13 · Apache2 · PHP 8.3+ orientado a objetos (sem frameworks) · PostgreSQL · Postfix · HTML5/CSS3/JavaScript ES6+ (Canvas e Web Audio, sem dependências).
-- **Privacidade:** cada família só enxerga os próprios perfis, fotos, áudios e relatórios. Nenhum serviço externo é usado.
+- **Stack:** Debian 13 · Apache2 · PHP 8.3+ orientado a objetos (sem frameworks) · PostgreSQL · HTML5/CSS3/JavaScript ES6+ (Canvas e Web Audio, sem dependências).
+- **Privacidade:** cada família só enxerga os próprios perfis, fotos, áudios e relatórios. O único serviço externo é o servidor SMTP que você cadastrar para os e-mails.
 
 > **Estado atual:** autenticação completa, painel de Branding, motor `TherapeuticEngine.js`, **Módulo 1 – Mestre das Sequências** (jogável), perfis das crianças, mídia personalizada (fotos e voz) e painel de evolução. Os módulos 2 a 5 aparecem como "em breve" no painel e devem herdar o mesmo motor.
 
@@ -15,7 +15,14 @@ Em um servidor Debian 13 recém-criado, basta uma linha:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
-  | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org --dkim --certbot
+  | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org --certbot
+```
+
+Atrás de **Cloudflare** e/ou **NAT** (sem IP público direto no servidor), use `--cloudflare` (veja a seção [Cloudflare e NAT](#cloudflare-e-nat)):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
+  | sudo bash -s -- --domain prumo.exemplo.org --cloudflare
 ```
 
 O script baixa o código do GitHub para `/usr/local/src/prumo` e instala a partir dessa cópia. Tudo depois de `--` são as opções do instalador (tabela abaixo). Se `--domain` for omitido, ele é perguntado no terminal. Para fixar uma versão, use `--ref v1.0.0` (branch ou tag).
@@ -32,7 +39,7 @@ Ou a partir de um clone:
 
 ```bash
 git clone https://github.com/efbecker/prumo.git && cd prumo
-sudo ./install.sh --domain prumo.exemplo.org --email voce@exemplo.org --dkim --certbot
+sudo ./install.sh --domain prumo.exemplo.org --email voce@exemplo.org --certbot
 ```
 
 **Atualizar** é rodar o mesmo comando de novo: ele baixa a versão nova e reaplica a configuração.
@@ -42,26 +49,23 @@ O script é **idempotente**: pode ser executado de novo para atualizar o código
 | Opção | Para que serve |
 |---|---|
 | `--domain` | Domínio público (obrigatório). |
-| `--email` | Contato do administrador (Let's Encrypt e DMARC). |
+| `--email` | Contato do administrador (exigido por `--certbot`). |
 | `--app-dir` | Destino da aplicação (padrão `/var/www/prumo`). |
-| `--mail-from` | Remetente dos e-mails (padrão `no-reply@DOMÍNIO`). |
-| `--relayhost`, `--relay-user`, `--relay-password` | Relay SMTP autenticado (ex.: `[smtp.provedor.com]:587`), com TLS obrigatório. Use quando a VPS bloqueia a porta 25. |
-| `--dkim` | Instala o OpenDKIM, gera a chave (seletor `prumo`) e mostra o registro DNS. |
-| `--certbot` | Emite certificado Let's Encrypt (o DNS precisa apontar para o servidor). Sem ele, usa um certificado autoassinado. |
+| `--cloudflare` | Servidor atrás da Cloudflare/NAT: Apache só em HTTP:80, sem redirecionar para HTTPS (a Cloudflare faz o HTTPS), IP real do visitante via `CF-Connecting-IP`. |
+| `--certbot` | Emite certificado Let's Encrypt (o DNS precisa apontar direto para o servidor). Sem ele, usa um certificado autoassinado. Ignorado com `--cloudflare`. |
 | `--skip-packages` | Não executa `apt-get` (reexecuções rápidas). |
 | `--ref` | Branch ou tag baixada no modo curl (padrão `main`). |
 
 O que o `install.sh` faz:
 
-1. Instala `apache2`, `libapache2-mod-php`, `php`, `php-pgsql`, `php-gd`, `php-mbstring`, `postgresql`, `postfix` e utilitários; confere PHP ≥ 8.3, as extensões `pdo_pgsql`, `gd`, `fileinfo`, `mbstring`, `openssl` e o suporte a Argon2id.
+1. Instala `apache2`, `libapache2-mod-php`, `php`, `php-pgsql`, `php-gd`, `php-mbstring`, `postgresql` e utilitários (sem servidor de e-mail local); confere PHP ≥ 8.3, as extensões `pdo_pgsql`, `gd`, `fileinfo`, `mbstring`, `openssl` e o suporte a Argon2id.
 2. Publica o código em `/var/www/prumo` (rsync, preservando uploads e mídia privada).
 3. Gera o `.env` **fora da raiz pública** com `APP_KEY` e senha do banco aleatórias (`openssl rand`), permissão `640 root:www-data`.
 4. Provisiona o PostgreSQL com **menor privilégio**: `prumo_owner` (NOLOGIN, dono do schema) e `prumo_app` (login usado pelo PHP, **somente** `SELECT/INSERT/UPDATE/DELETE`, sem `CREATE`/`DROP`). Aplica `database/schema.sql`.
 5. Ajusta o `php.ini` do Apache (uploads, sessões, `expose_php=Off`).
 6. Permissões: código pertence ao root e é só leitura para o Apache; apenas `storage/private_media`, `storage/logs` e `public/uploads/branding` são graváveis por `www-data`.
-7. Habilita `mod_rewrite`, `mod_headers`, `mod_ssl`, cria o VirtualHost (HTTP→HTTPS, TLS 1.2+, cabeçalhos de segurança) e **bloqueia execução de scripts** em `public/uploads/`.
-8. Configura o Postfix para envio local seguro (`inet_interfaces = loopback-only`, sem relay aberto, `disable_vrfy_command`, TLS oportunista ou obrigatório com relay), relay SASL opcional e DKIM opcional.
-9. Cria `/etc/cron.d/prumo` para a limpeza diária de tentativas de login e tokens expirados.
+7. Habilita `mod_rewrite`, `mod_headers`, `mod_ssl`, `mod_remoteip`, cria o VirtualHost (HTTP→HTTPS com TLS 1.2+, ou só HTTP:80 no modo `--cloudflare`), cabeçalhos de segurança, e **bloqueia execução de scripts** em `public/uploads/`.
+8. Cria `/etc/cron.d/prumo` para a limpeza diária de tentativas de login e tokens expirados.
 
 ### Primeiro acesso
 
@@ -73,28 +77,31 @@ sudo -u www-data php /var/www/prumo/bin/prumo promote outra.pessoa@exemplo.org
 sudo -u www-data php /var/www/prumo/bin/prumo test-mail voce@exemplo.org
 ```
 
-### E-mail: Postfix local ou SMTP externo
+### E-mail (SMTP)
 
-Por padrão os e-mails saem pelo **Postfix local** configurado pelo instalador. Para usar um provedor externo (Gmail/Google Workspace, Microsoft 365, Zoho, SendGrid, Mailgun, Amazon SES, Brevo…), entre como administrador em **E-mail** (`/admin/email`) e informe host, porta, segurança (STARTTLS, SSL/TLS ou nenhuma), timeout, usuário, senha, remetente e se o certificado TLS deve ser validado. O botão **Enviar e-mail de teste** usa os valores do formulário mesmo sem salvar e, se falhar, mostra a conversa SMTP completa (sem a senha). A senha fica cifrada no banco (AES-256-GCM com chave derivada do `APP_KEY` do `.env`). Deixe o host vazio para voltar ao Postfix.
+O Prumo não instala servidor de e-mail. Entre como administrador em **E-mail** (`/admin/email`) e cadastre o SMTP do seu provedor (Gmail/Google Workspace, Microsoft 365, Zoho, SendGrid, Mailgun, Amazon SES, Brevo, sua hospedagem…): host, porta, segurança (STARTTLS, SSL/TLS ou nenhuma), timeout, usuário, senha, remetente e se o certificado TLS deve ser validado. O botão **Enviar e-mail de teste** usa os valores do formulário mesmo sem salvar e, se falhar, mostra a conversa SMTP completa (sem a senha). A senha fica cifrada no banco (AES-256-GCM com chave derivada do `APP_KEY` do `.env`). Enquanto nenhum SMTP estiver cadastrado, nenhum e-mail é enviado (cadastro e login funcionam normalmente; só a recuperação de senha por e-mail fica indisponível).
+
+SPF/DKIM/DMARC são configurados no painel do provedor SMTP, para o domínio do remetente.
+
+### Cloudflare e NAT
+
+Para um servidor em rede interna (ex.: `192.168.1.235`) publicado pela Cloudflare:
+
+1. **Roteador/NAT:** encaminhe a porta pública escolhida (ex.: `8013`) para `IP_DO_SERVIDOR:80`.
+2. **Cloudflare DNS:** registro `A` do domínio apontando para o IP público, **com proxy ativado (nuvem laranja)**.
+3. **Cloudflare Rules > Origin Rules** (se a porta pública não for 80): reescreva a porta de destino para a porta encaminhada (ex.: `8013`).
+4. **Cloudflare SSL/TLS:** modo **Flexible** (a Cloudflare fala HTTPS com o visitante e HTTP com o servidor) e ative **Always Use HTTPS** em *Edge Certificates*.
+5. Instale com `--cloudflare`. O Apache atende só HTTP:80 e **não** redireciona para HTTPS (evita loop). Os cabeçalhos `CF-Connecting-IP`, `X-Forwarded-Proto` e `CF-Visitor` só são aceitos quando a conexão vem das faixas de IP oficiais da Cloudflare, então o limite de tentativas de login enxerga o IP real do visitante.
 
 ### Atualizar o servidor
 
 ```bash
 cd /
 curl -fsSL "https://raw.githubusercontent.com/efbecker/prumo/main/install.sh?v=$(date +%s)" \
-  | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org --dkim --skip-packages
+  | sudo bash -s -- --domain prumo.exemplo.org --cloudflare --skip-packages
 ```
 
 O `?v=` evita que um cache devolva o script antigo. Senhas, chaves, uploads, mídias e configurações salvas no banco são preservados.
-
-### DNS para boa entrega de e-mail
-
-Ao final, o instalador imprime os registros a criar:
-
-- **SPF** (TXT no domínio do remetente): `v=spf1 a mx ip4:SEU.IP ~all` (inclua o `include:` do relay, se usar um).
-- **DKIM** (TXT em `prumo._domainkey.SEU.DOMÍNIO`): gerado com `--dkim`.
-- **DMARC** (TXT em `_dmarc.SEU.DOMÍNIO`): comece com `v=DMARC1; p=none; rua=mailto:voce@exemplo.org`.
-- **PTR** (DNS reverso): peça ao provedor da VPS que o IP aponte para o mesmo nome do `myhostname` do Postfix.
 
 ---
 
@@ -105,7 +112,7 @@ prumo/
 ├── install.sh                  # provisionamento idempotente (Debian 13)
 ├── .env.example                # modelo; o .env real é gerado fora do Git
 ├── bin/prumo                   # CLI: create-admin, promote, demote, maintenance, test-mail
-├── config/apache/prumo.conf.template
+├── config/apache/             # VirtualHost: prumo.conf.template (HTTPS) e prumo-cloudflare.conf.template
 ├── database/schema.sql         # estrutura completa do PostgreSQL
 ├── public/                     # ÚNICA pasta exposta pelo Apache (DocumentRoot)
 │   ├── index.php               # front controller
@@ -121,7 +128,7 @@ prumo/
 │   ├── bootstrap.php, helpers.php, routes.php
 │   ├── Core/                   # Env, Database (PDO), Router, Request, Session, Csrf, View, SecurityHeaders
 │   ├── Auth/                   # Auth (Argon2id), RateLimiter (PostgreSQL), PasswordReset
-│   ├── Mail/                   # Mailer (MIME), SmtpClient (STARTTLS/SSL/AUTH), Postfix via sendmail
+│   ├── Mail/                   # Mailer (MIME), SmtpClient (STARTTLS/SSL/AUTH)
 │   ├── Controllers/            # Auth, Password, Dashboard, Child, Media, Game, AdminBranding, AdminEmail
 │   ├── Repositories/           # acesso a dados (sempre filtrando pelo dono)
 │   ├── Services/               # BrandingService, ImageProcessor (GD), MediaService

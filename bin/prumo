@@ -85,8 +85,12 @@ switch ($command) {
 
     case 'test-mail':
         $to = $argv[2] ?? '';
-        $ok = (new Mailer())->send($to, 'Teste de e-mail', '<p>O Postfix está entregando mensagens.</p>', "O Postfix está entregando mensagens.\n");
-        echo $ok ? "Mensagem entregue ao Postfix. Acompanhe com: journalctl -u postfix -f\n" : "Falha no envio (veja o log do PHP).\n";
+        $r = (new Mailer())->test(\Prumo\Services\MailSettings::load(), $to);
+        foreach ($r['transcript'] as $line) {
+            echo '  ', $line, "\n";
+        }
+        echo $r['ok'] ? "OK: {$r['message']}\n" : "Falha: {$r['message']}\n";
+        $ok = $r['ok'];
         exit($ok ? 0 : 1);
 
     default:
