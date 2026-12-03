@@ -16,19 +16,7 @@
  * tempo. Teclado: Tab + Enter/Espaço.
  */
 import { TherapeuticEngine, el } from '../engine/TherapeuticEngine.js';
-
-const ORDINALS = ['Primeiro', 'Depois', 'Depois', 'Depois', 'Depois', 'Depois', 'Depois', 'Depois'];
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function shuffle(list) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+import { boot, doneScreen, menuScreen, picture, reducedMotion, shuffle, wait } from './common.js';
 
 class SequenceMaster {
   constructor(root, config) {
@@ -51,24 +39,14 @@ class SequenceMaster {
   /* ------------------------------- Menu --------------------------------- */
 
   showMenu() {
-    const e = this.engine;
-    e.setProgress(0, 1, '');
-    e.progressText.textContent = 'Escolha uma atividade';
-    const list = el('ul', { class: 'sm-menu' });
-    for (const activity of this.activities) {
-      const first = activity.steps[0];
-      const cover = e.mediaFor(first.mediaKey, 'image') || activity.cover;
-      const btn = el('button', { type: 'button', class: 'sm-menu__item' },
-        el('img', { src: cover, alt: '' }),
-        el('span', { class: 'sm-menu__title' }, activity.title),
-        el('span', { class: 'sm-menu__desc' }, `${activity.steps.length} etapas`));
-      btn.addEventListener('click', () => this.start(activity));
-      list.append(el('li', {}, btn));
-    }
-    e.showScreen(el('section', { class: 'sm-screen sm-screen--menu' },
-      el('h1', { class: 'sm-title' }, `Olá, ${this.config.child.name}!`),
-      el('p', { class: 'sm-subtitle' }, 'Vamos colocar as coisas em ordem?'),
-      list));
+    this.engine.showScreen(menuScreen({
+      engine: this.engine,
+      config: this.config,
+      subtitle: 'Vamos colocar as coisas em ordem?',
+      firstItem: (a) => a.steps[0],
+      count: (a) => `${a.steps.length} etapas`,
+      onPick: (a) => this.start(a),
+    }));
   }
 
   /* ----------------------------- Atividade ------------------------------ */
@@ -137,9 +115,8 @@ class SequenceMaster {
 
   buildCard(step) {
     const e = this.engine;
-    const image = e.mediaFor(step.mediaKey, 'image') || step.image;
     const card = el('button', { type: 'button', class: 'sm-card', 'data-key': step.key, 'aria-label': step.label },
-      el('img', { src: image, alt: '', draggable: 'false' }),
+      picture(e, step),
       el('span', { class: 'sm-card__label' }, step.label));
     this.enableDrag(card, step);
     card.addEventListener('keydown', (ev) => {
@@ -237,9 +214,8 @@ class SequenceMaster {
       card.style.transform = `translate(${to.left + to.width / 2 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(${Math.min(1, to.width / from.width)})`;
       await wait(420);
     }
-    const image = this.engine.mediaFor(step.mediaKey, 'image') || step.image;
     slot.replaceChildren(
-      el('img', { src: image, alt: '' }),
+      picture(this.engine, step),
       el('span', { class: 'sm-slot__label' }, step.label));
     slot.classList.add('is-filled');
     slot.classList.remove('is-next');
@@ -277,20 +253,16 @@ class SequenceMaster {
     await e.finishActivity({ finalStage: this.stageNumber });
     this.progress[this.activity.key] = { stage: this.stageNumber, support: e.supportLevel };
 
-    const again = el('button', { type: 'button', class: 'te-btn te-btn--primary te-btn--large' }, 'Jogar de novo');
-    again.addEventListener('click', () => this.start(this.activity));
-    const other = el('button', { type: 'button', class: 'te-btn te-btn--large' }, 'Escolher outra atividade');
-    other.addEventListener('click', () => this.showMenu());
-
-    await e.showScreen(el('section', { class: 'sm-screen sm-screen--done' },
-      el('img', { class: 'sm-done__img', src: '/assets/img/sequences/planta-regar.svg', alt: '' }),
-      el('h1', { class: 'sm-title' }, `Você conseguiu, ${this.config.child.name}!`),
-      el('p', { class: 'sm-subtitle' }, `${e.repetitions} rodadas de "${this.activity.title}" concluídas.`),
-      el('div', { class: 'sm-actions' }, again, other)));
-    e.voice.say(`Você conseguiu, ${this.config.child.name}!`);
+    await e.showScreen(doneScreen({
+      engine: e,
+      config: this.config,
+      image: '/assets/img/sequences/planta-regar.svg',
+      title: `Você conseguiu, ${this.config.child.name}!`,
+      subtitle: `${e.repetitions} rodadas de "${this.activity.title}" concluídas.`,
+      onAgain: () => this.start(this.activity),
+      onMenu: () => this.showMenu(),
+    }));
   }
 }
 
-const root = document.getElementById('game-root');
-const config = JSON.parse(document.getElementById(root.dataset.configId).textContent);
-new SequenceMaster(root, config);
+boot(SequenceMaster);

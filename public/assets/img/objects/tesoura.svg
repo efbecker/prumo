@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Tesoura">
+<title>Tesoura</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<polygon points="88,92 150,36 160,44 98,100" fill="#d8dee2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="98,90 160,112 156,122 92,100" fill="#c9d3d8" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70" cy="108" r="18" fill="#e8b9a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="108" r="8" fill="#f7f4ec" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80" cy="74" r="18" fill="#e8b9a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="74" r="8" fill="#f7f4ec" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96" cy="94" r="5" fill="#f3dc7a" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

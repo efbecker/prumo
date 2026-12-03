@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Lápis">
+<title>Lápis</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<g transform="rotate(-28 100 90)"><rect x="36" y="76" width="100" height="26" fill="#f3dc7a" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 89 h100" stroke="#e2c75e" stroke-width="3"/><rect x="22" y="76" width="16" height="26" rx="4" fill="#e8b9a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="136,76 166,89 136,102" fill="#ecd9bd" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polygon points="156,85 166,89 156,93" fill="#5d6b69"/></g>
+</svg>

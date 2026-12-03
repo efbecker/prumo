@@ -6,7 +6,8 @@ namespace Prumo\Controllers;
 
 use Prumo\Core\Session;
 use Prumo\Core\View;
-use Prumo\Games\SequenceCatalog;
+use Prumo\Games\ActivityCatalog;
+use Prumo\Games\CustomContent;
 use Prumo\Repositories\ChildRepository;
 use Prumo\Repositories\MediaRepository;
 use Prumo\Services\MediaService;
@@ -29,7 +30,7 @@ final class MediaController extends Controller
             'title'      => 'Fotos e voz de ' . $child['display_name'],
             'child'      => $child,
             'items'      => $items,
-            'activities' => SequenceCatalog::all(),
+            'groups'     => ActivityCatalog::mediaGroups(),
         ]);
     }
 
@@ -43,7 +44,8 @@ final class MediaController extends Controller
         $file = $this->request->file('file');
 
         $back = '/criancas/' . $childId . '/midias';
-        if (!array_key_exists($target, SequenceCatalog::mediaTargets()) || !in_array($type, ['image', 'audio'], true)) {
+        $targets = ActivityCatalog::mediaTargets();
+        if (!in_array($type, $targets[$target] ?? [], true)) {
             Session::flash('error', 'Destino de mídia inválido.');
             $this->redirect($back);
         }
@@ -81,6 +83,11 @@ final class MediaController extends Controller
             return;
         }
         (new MediaService())->remove($media);
+        if ($media['child_id'] === null) {
+            // Mídia de uma atividade criada pela família: volta ao editor.
+            Session::flash('success', 'Mídia removida.');
+            $this->redirect('/conteudos/' . (int) CustomContent::idFromMediaKey((string) $media['target_key']) . '/editar#midias');
+        }
         Session::flash('success', 'Mídia removida. O jogo volta a usar a ilustração padrão.');
         $this->redirect('/criancas/' . (int) $media['child_id'] . '/midias');
     }

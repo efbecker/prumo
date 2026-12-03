@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Pegar a escova">
+<title>Pegar a escova</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<g transform="translate(54 100) rotate(-18)"><rect x="0" y="-6" width="92" height="12" rx="6" fill="#9cc3b8" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="70" y="-18" width="20" height="12" rx="3" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M74 -18 v-0 M80 -18 v0 M86 -18 v0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M100 66 v-36 m-10 10 l10 -10 l10 10" fill="none" stroke="#b9b1a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

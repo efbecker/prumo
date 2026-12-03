@@ -6,6 +6,7 @@ use Prumo\Controllers\AdminBrandingController;
 use Prumo\Controllers\AdminEmailController;
 use Prumo\Controllers\AuthController;
 use Prumo\Controllers\ChildController;
+use Prumo\Controllers\ContentController;
 use Prumo\Controllers\DashboardController;
 use Prumo\Controllers\GameController;
 use Prumo\Controllers\MediaController;
@@ -42,8 +43,21 @@ $router->post('/criancas/{child}/midias', [MediaController::class, 'store']);
 $router->post('/midias/{id}/excluir', [MediaController::class, 'destroy']);
 $router->get('/media/{id}', [MediaController::class, 'serve']);
 
+// Atividades criadas pela família (editor)
+$router->get('/conteudos', [ContentController::class, 'index']);
+$router->get('/conteudos/novo', [ContentController::class, 'create']);
+$router->post('/conteudos', [ContentController::class, 'store']);
+$router->get('/conteudos/{id}/editar', [ContentController::class, 'edit']);
+$router->post('/conteudos/{id}', [ContentController::class, 'update']);
+$router->post('/conteudos/{id}/excluir', [ContentController::class, 'destroy']);
+$router->post('/conteudos/{id}/midias', [ContentController::class, 'storeMedia']);
+
 // Jogos
 $router->get('/criancas/{child}/jogar/sequencias', [GameController::class, 'sequences']);
+$router->get('/criancas/{child}/jogar/rotinas', [GameController::class, 'routines']);
+$router->get('/criancas/{child}/jogar/detetive', [GameController::class, 'detective']);
+$router->get('/criancas/{child}/jogar/pausa-calma', [GameController::class, 'calm']);
+$router->get('/criancas/{child}/jogar/turnos', [GameController::class, 'turns']);
 $router->post('/api/criancas/{child}/sessoes', [GameController::class, 'storeSession']);
 
 // Administração

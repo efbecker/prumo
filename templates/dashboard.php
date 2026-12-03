@@ -3,7 +3,10 @@
     <h1>Olá, <?= e($currentUser['name']) ?></h1>
     <p class="muted">Escolha uma criança para começar uma atividade ou ver a evolução.</p>
   </div>
-  <a class="btn btn--primary" href="/criancas/nova">Adicionar criança</a>
+  <div class="header-actions">
+    <a class="btn" href="/conteudos">Criar atividades</a>
+    <a class="btn btn--primary" href="/criancas/nova">Adicionar criança</a>
+  </div>
 </section>
 
 <?php if (!$children): ?>
@@ -30,17 +33,13 @@
 
         <h3 class="small-title">Atividades</h3>
         <ul class="module-list">
-          <li>
-            <a class="module module--ready" href="/criancas/<?= (int) $c['id'] ?>/jogar/sequencias">
-              <img src="/assets/img/sequences/torre-meio.svg" alt="">
-              <span><strong>Mestre das Sequências</strong><br><span class="small muted">Funções executivas</span></span>
-            </a>
-          </li>
-          <?php foreach ([['Simulador de Rotinas', 'Autonomia (AVDs)'], ['Detetive de Funções', 'Repertório verbal'], ['Pausa Calma', 'Autorregulação'], ['Jogo de Turnos', 'Habilidades sociais']] as [$name, $area]): ?>
-            <li>
-              <span class="module module--soon" aria-disabled="true">
-                <span><strong><?= e($name) ?></strong><br><span class="small muted"><?= e($area) ?> · em breve</span></span>
-              </span>
+          <?php foreach (\Prumo\Games\Modules::ALL as $mod => $info): ?>
+            <li class="module-list__item">
+              <a class="module module--ready" href="/criancas/<?= (int) $c['id'] ?>/jogar/<?= e($info['slug']) ?>">
+                <img src="<?= e($info['icon']) ?>" alt="">
+                <span class="module__text"><strong><?= e($info['title']) ?></strong><span class="small muted"><?= e($info['area']) ?></span></span>
+              </a>
+              <a class="module__add" href="/conteudos/novo?tipo=<?= e($mod) ?>" title="Criar <?= e($info['noun']) ?>" aria-label="Criar <?= e($info['noun']) ?> em <?= e($info['title']) ?>">+</a>
             </li>
           <?php endforeach; ?>
         </ul>

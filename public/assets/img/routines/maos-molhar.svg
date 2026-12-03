@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Molhar as mãos">
+<title>Molhar as mãos</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M50 40 h60 q20 0 20 20 v8 h-16 v-6 q0 -6 -6 -6 h-58 z" fill="#d8dee2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="70" y="26" width="20" height="14" rx="3" fill="#b7c9e2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M122 70 v40" stroke="#9db8d9" stroke-width="10" stroke-linecap="round"/><g transform="translate(100 136) scale(1 1)"><path d="M0 0 q-4 -26 6 -30 q6 -2 8 8 l2 -22 q2 -8 8 -6 q5 2 4 9 l0 16 l4 -20 q2 -7 8 -5 q5 2 4 9 l-2 22 l6 -12 q4 -6 9 -2 q4 4 0 11 l-14 30 q-8 14 -28 12 q-16 -2 -24 -20z" fill="#f1d3bd" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(146 136) scale(-1 1)"><path d="M0 0 q-4 -26 6 -30 q6 -2 8 8 l2 -22 q2 -8 8 -6 q5 2 4 9 l0 16 l4 -20 q2 -7 8 -5 q5 2 4 9 l-2 22 l6 -12 q4 -6 9 -2 q4 4 0 11 l-14 30 q-8 14 -28 12 q-16 -2 -24 -20z" fill="#f1d3bd" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

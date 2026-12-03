@@ -6,7 +6,7 @@
 // Exibe o valor dos controles deslizantes (latência, repetições).
 document.querySelectorAll('input[type=range][data-output]').forEach((input) => {
   const out = document.getElementById(input.dataset.output);
-  const suffix = input.name === 'latency_seconds' ? ' s' : '';
+  const suffix = input.dataset.suffix ?? (input.name === 'latency_seconds' ? ' s' : '');
   const sync = () => { if (out) out.textContent = input.value + suffix; };
   input.addEventListener('input', sync);
   sync();

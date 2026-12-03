@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Banana">
+<title>Banana</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M46 60 q10 70 90 66 q22 -2 26 -12 q-4 -4 -14 0 q-66 6 -88 -58 q-4 -8 -14 4z" fill="#f3dc7a" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 58 l-4 -12 l10 2 z" fill="#a08a5d" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 74 q20 40 70 44" fill="none" stroke="#e2c75e" stroke-width="3" stroke-linecap="round"/>
+</svg>

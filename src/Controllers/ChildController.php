@@ -6,7 +6,7 @@ namespace Prumo\Controllers;
 
 use Prumo\Core\Session;
 use Prumo\Core\View;
-use Prumo\Games\SequenceCatalog;
+use Prumo\Games\ActivityCatalog;
 use Prumo\Repositories\ActivitySessionRepository;
 use Prumo\Repositories\ChildRepository;
 use Prumo\Repositories\MediaRepository;
@@ -90,7 +90,7 @@ final class ChildController extends Controller
             'child'      => $child,
             'sessions'   => $repo->recentForChild($id, 100),
             'weekly'     => $repo->weeklyForChild($id, 16),
-            'activities' => SequenceCatalog::all(),
+            'titles'     => ActivityCatalog::titleMap((int) $child['parent_id']),
         ]);
     }
 
@@ -98,7 +98,7 @@ final class ChildController extends Controller
     {
         $child = $this->owned($id);
         $rows = (new ActivitySessionRepository())->recentForChild($id, 1000);
-        $activities = SequenceCatalog::all();
+        $titles = ActivityCatalog::titleMap((int) $child['parent_id']);
         $filename = 'evolucao-' . preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $child['display_name']) ?: 'crianca')) . '.csv';
 
         header('Content-Type: text/csv; charset=utf-8');
@@ -112,7 +112,7 @@ final class ChildController extends Controller
         foreach ($rows as $r) {
             fputcsv($out, [
                 date('d/m/Y H:i', strtotime((string) $r['started_at'])),
-                $activities[$r['activity_key']]['title'] ?? $r['activity_key'],
+                $titles[$r['module'] . ':' . $r['activity_key']] ?? $r['activity_key'],
                 $r['planned_trials'], $r['completed_trials'], $r['total_attempts'], $r['first_try_correct'],
                 str_replace('.', ',', (string) $r['avg_attempts']),
                 str_replace('.', ',', (string) $r['avg_latency_seconds']),

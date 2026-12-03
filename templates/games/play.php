@@ -2,4 +2,4 @@
   <noscript><p class="card">Este jogo precisa de JavaScript ativado.</p></noscript>
 </div>
 <script type="application/json" id="game-config"><?= json_for_html($config) ?></script>
-<script type="module" src="/assets/js/games/SequenceMaster.js"></script>
+<script type="module" src="/assets/js/games/<?= e($script) ?>"></script>

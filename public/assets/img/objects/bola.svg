@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Bola">
+<title>Bola</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<circle cx="100" cy="86" r="52" fill="#9db8d9" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52 72 q48 22 96 0" fill="none" stroke="#f3dc7a" stroke-width="10"/><path d="M54 104 q46 20 92 0" fill="none" stroke="#e8b9a0" stroke-width="10"/>
+<circle cx="100" cy="86" r="52" fill="none" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M74 52 q10 -8 22 -10" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
+</svg>

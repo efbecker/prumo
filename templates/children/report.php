@@ -82,10 +82,10 @@ $bars = static function (array $weekly, string $field, float $max, string $suffi
     <?php foreach ($sessions as $s): ?>
       <tr>
         <td><?= e(date('d/m/Y H:i', strtotime((string) $s['started_at']))) ?></td>
-        <td><?= e($activities[$s['activity_key']]['title'] ?? $s['activity_key']) ?></td>
+        <td><?= e($titles[$s['module'] . ':' . $s['activity_key']] ?? $s['activity_key']) ?></td>
         <td><?= (int) $s['completed_trials'] ?>/<?= (int) $s['planned_trials'] ?></td>
         <td><?= $fmt($s['avg_attempts'], 2) ?></td>
-        <td><?= $fmt($s['avg_latency_seconds']) ?> s</td>
+        <td><?= $s['avg_latency_seconds'] === null ? '—' : $fmt($s['avg_latency_seconds']) . ' s' ?></td>
         <td><?= $supportLabel($s['avg_support_level']) ?></td>
         <td><?= $fmt($s['completion_rate'], 0) ?>%</td>
       </tr>

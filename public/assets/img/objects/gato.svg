@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Gato">
+<title>Gato</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M120 132 q40 0 36 -34 q-4 -20 -20 -22" fill="none" stroke="#5d6b69" stroke-width="9" stroke-linecap="round"/>
+<path d="M120 132 q40 0 36 -34 q-4 -20 -20 -22" fill="none" stroke="#e8cfc0" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="104" cy="112" rx="34" ry="26" fill="#e8cfc0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62 54 l4 -28 l20 16 q14 -4 28 0 l20 -16 l4 28 q8 30 -38 36 q-46 -6 -38 -36z" fill="#e8cfc0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="86" cy="62" r="4" fill="#5d6b69"/><circle cx="114" cy="62" r="4" fill="#5d6b69"/><path d="M96 74 l4 4 l4 -4" fill="none" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70 76 l-18 -2 M70 82 l-18 4 M130 76 l18 -2 M130 82 l18 4" stroke="#5d6b69" stroke-width="2" stroke-linecap="round"/>
+</svg>

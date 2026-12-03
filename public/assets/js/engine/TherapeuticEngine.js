@@ -475,7 +475,7 @@ export class TherapeuticEngine {
    * @param {HTMLElement} [element] elemento tocado/arrastado (para o bloqueio suave)
    * @returns {object|null} registro da tentativa quando ela termina (acerto)
    */
-  respond(correct, element = null) {
+  respond(correct, element = null, { silent = false } = {}) {
     const t = this.trial;
     if (!t || this.locked) return null;
     if (t.firstResponseAt === null) t.firstResponseAt = performance.now();
@@ -503,8 +503,22 @@ export class TherapeuticEngine {
     this.trials.push(record);
     this.trial = null;
     this.#updateFading(record);
-    this.sounds.success();
+    if (!silent) this.sounds.success();
     return record;
+  }
+
+  /**
+   * Registra uma tentativa que não passa pelo ciclo de dicas (ex.: uma pausa
+   * de espera concluída). Não altera o nível de apoio.
+   */
+  recordTrial(record) {
+    this.trials.push(record);
+    return record;
+  }
+
+  /** Há uma tentativa em andamento (aguardando a resposta da criança)? */
+  get trialActive() {
+    return this.trial !== null;
   }
 
   /** Esvanecimento de dicas: menos apoio após acertos seguidos; mais após erros. */
@@ -579,6 +593,7 @@ export class TherapeuticEngine {
 
   /** Sessão interrompida: envia o parcial (se houve alguma tentativa). */
   #saveOnExit(extra = {}) {
+    this.beforeSaveOnExit?.();
     if (this.saved || !this.activityKey || this.trials.length === 0) return;
     this.saved = true;
     const payload = JSON.stringify({ ...this.summary(true), ...this.extraOnExit?.(), ...extra, _csrf: this.csrf });

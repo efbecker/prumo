@@ -276,6 +276,11 @@ SQL
 
 log "Aplicando database/schema.sql"
 { echo "SET ROLE $DB_OWNER;"; cat "$APP_DIR/database/schema.sql"; } | psql_admin -d "$DB_NAME"
+for migration in "$APP_DIR"/database/migrations/*.sql; do
+  [[ -f "$migration" ]] || continue
+  log "Aplicando migração $(basename "$migration")"
+  { echo "SET ROLE $DB_OWNER;"; cat "$migration"; } | psql_admin -d "$DB_NAME"
+done
 
 psql_admin -d "$DB_NAME" <<SQL
 -- A aplicação só lê e escreve dados: não cria, altera nem apaga tabelas.

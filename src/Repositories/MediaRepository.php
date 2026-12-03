@@ -18,6 +18,21 @@ final class MediaRepository
         );
     }
 
+    /**
+     * Fotos e voz das atividades criadas pela família (sem criança específica).
+     * @return list<array<string,mixed>>
+     */
+    public function forFamily(int $ownerId, ?string $prefix = null): array
+    {
+        return Database::all(
+            "SELECT * FROM custom_media
+              WHERE child_id IS NULL AND owner_id = :owner
+                AND (CAST(:prefix AS text) IS NULL OR starts_with(target_key, CAST(:prefix2 AS text)))
+              ORDER BY target_key, media_type",
+            ['owner' => $ownerId, 'prefix' => $prefix, 'prefix2' => $prefix]
+        );
+    }
+
     /** @return array<string,mixed>|null */
     public function findOwned(int $id, int $ownerId): ?array
     {
@@ -25,8 +40,14 @@ final class MediaRepository
     }
 
     /** @return array<string,mixed>|null */
-    public function findTarget(int $childId, string $type, string $target): ?array
+    public function findTarget(?int $childId, int $ownerId, string $type, string $target): ?array
     {
+        if ($childId === null) {
+            return Database::one(
+                'SELECT * FROM custom_media WHERE child_id IS NULL AND owner_id = :owner AND media_type = :type AND target_key = :target',
+                ['owner' => $ownerId, 'type' => $type, 'target' => $target]
+            );
+        }
         return Database::one(
             'SELECT * FROM custom_media WHERE child_id = :child AND media_type = :type AND target_key = :target',
             ['child' => $childId, 'type' => $type, 'target' => $target]

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Maçã">
+<title>Maçã</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M100 52 q-20 -14 -40 0 q-22 18 -8 58 q12 30 32 28 q8 -2 16 -4 q8 2 16 4 q20 2 32 -28 q14 -40 -8 -58 q-20 -14 -40 0z" fill="#e8a89a" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100 52 q2 -16 10 -26" fill="none" stroke="#8a6f55" stroke-width="5" stroke-linecap="round"/>
+<path d="M106 38 q16 -16 32 -8 q-12 16 -32 8z" fill="#a8c5a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 70 q-8 10 -6 24" stroke="#f6d3ca" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>

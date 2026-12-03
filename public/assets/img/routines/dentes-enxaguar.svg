@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Enxaguar a boca">
+<title>Enxaguar a boca</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<g transform="rotate(-20 100 90)"><path d="M70 50 L130 50 L122 136 L78 136 Z" fill="#dfeaf2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75 80 L125 80 L122 136 L78 136 Z" fill="#9db8d9"/><path d="M70 50 L130 50 L122 136 L78 136 Z" fill="none" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M150 70 q6 10 0 14 q-6 -4 0 -14z M162 92 q6 10 0 14 q-6 -4 0 -14z" fill="#9db8d9" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

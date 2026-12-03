@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Pausa calma">
+<title>Pausa calma</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<circle cx="100" cy="82" r="56" fill="#dcebe6"/><circle cx="100" cy="82" r="38" fill="#c4ddd5"/><circle cx="100" cy="82" r="20" fill="#9cc3b8"/>
+</svg>

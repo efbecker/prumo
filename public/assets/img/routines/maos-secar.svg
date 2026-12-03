@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Secar com a toalha">
+<title>Secar com a toalha</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M40 30 h120" stroke="#c9b49a" stroke-width="8" stroke-linecap="round"/>
+<path d="M58 30 h84 v70 q0 8 -8 8 h-68 q-8 0 -8 -8 z" fill="#c5d9c0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 88 h84 M58 96 h84" stroke="#a8c5a0" stroke-width="3"/><g transform="translate(92 140) scale(1 1)"><path d="M0 0 q-4 -26 6 -30 q6 -2 8 8 l2 -22 q2 -8 8 -6 q5 2 4 9 l0 16 l4 -20 q2 -7 8 -5 q5 2 4 9 l-2 22 l6 -12 q4 -6 9 -2 q4 4 0 11 l-14 30 q-8 14 -28 12 q-16 -2 -24 -20z" fill="#f1d3bd" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(150 140) scale(-1 1)"><path d="M0 0 q-4 -26 6 -30 q6 -2 8 8 l2 -22 q2 -8 8 -6 q5 2 4 9 l0 16 l4 -20 q2 -7 8 -5 q5 2 4 9 l-2 22 l6 -12 q4 -6 9 -2 q4 4 0 11 l-14 30 q-8 14 -28 12 q-16 -2 -24 -20z" fill="#f1d3bd" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

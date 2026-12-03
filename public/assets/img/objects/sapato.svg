@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Sapato">
+<title>Sapato</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M40 128 l0 -50 q0 -10 10 -10 l30 0 q6 14 20 18 l44 12 q22 6 22 22 l0 8 z" fill="#b7c9e2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M38 128 h130 v8 h-130 z" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M84 80 l10 -6 M92 86 l10 -6 M100 92 l10 -6" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Colher">
+<title>Colher</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M104 92 L156 138" stroke="#5d6b69" stroke-width="15" stroke-linecap="round"/>
+<path d="M104 92 L156 138" stroke="#d8dee2" stroke-width="9" stroke-linecap="round"/>
+<ellipse cx="82" cy="66" rx="24" ry="34" fill="#d8dee2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-42 82 66)"/>
+<ellipse cx="78" cy="62" rx="10" ry="18" fill="#eef1f3" transform="rotate(-42 78 62)"/>
+</svg>

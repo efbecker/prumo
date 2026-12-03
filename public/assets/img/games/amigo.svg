@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Amigo">
+<title>Amigo</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M100 26 v12" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="100" cy="22" r="6" fill="#f3dc7a" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="46" y="38" width="108" height="92" rx="40" fill="#b7c9e2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80" cy="80" r="7" fill="#5d6b69"/><circle cx="120" cy="80" r="7" fill="#5d6b69"/>
+<path d="M82 102 q18 14 36 0" fill="none" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="66" cy="98" r="7" fill="#e8cfc0"/><circle cx="134" cy="98" r="7" fill="#e8cfc0"/>
+</svg>

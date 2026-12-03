@@ -33,7 +33,7 @@ final class MediaService
     }
 
     /** @param array<string,mixed> $file */
-    public function store(int $ownerId, int $childId, string $type, string $targetKey, string $label, array $file): void
+    public function store(int $ownerId, ?int $childId, string $type, string $targetKey, string $label, array $file): void
     {
         $dir = self::root() . '/' . $ownerId;
         if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
@@ -66,7 +66,7 @@ final class MediaService
         }
 
         // Substitui a mídia anterior do mesmo alvo.
-        $previous = $this->repo->findTarget($childId, $type, $targetKey);
+        $previous = $this->repo->findTarget($childId, $ownerId, $type, $targetKey);
         if ($previous && (int) $previous['owner_id'] === $ownerId) {
             $this->remove($previous);
         }
@@ -88,6 +88,19 @@ final class MediaService
         $this->repo->delete((int) $media['id'], (int) $media['owner_id']);
     }
 
+    /**
+     * Apaga a mídia da família de uma atividade criada, exceto as chaves mantidas.
+     * @param list<string> $keep
+     */
+    public function removeFamilyContent(int $ownerId, int $contentId, array $keep = []): void
+    {
+        foreach ($this->repo->forFamily($ownerId, 'c' . $contentId . '.') as $m) {
+            if (!in_array($m['target_key'], $keep, true)) {
+                $this->remove($m);
+            }
+        }
+    }
+
     /** @param array<string,mixed> $media */
     public static function pathFor(array $media): ?string
     {
@@ -105,7 +118,8 @@ final class MediaService
     public function mapForChild(int $childId, int $ownerId): array
     {
         $map = [];
-        foreach ($this->repo->forChild($childId, $ownerId) as $m) {
+        // Mídia da família (atividades criadas) primeiro; a da criança prevalece.
+        foreach ([...$this->repo->forFamily($ownerId), ...$this->repo->forChild($childId, $ownerId)] as $m) {
             $map[$m['target_key']][$m['media_type']] = '/media/' . $m['id'];
         }
         return $map;

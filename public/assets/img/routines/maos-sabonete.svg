@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Passar sabonete">
+<title>Passar sabonete</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<rect x="56" y="80" width="88" height="46" rx="20" fill="#d9cde8" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70 96 h40" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<circle cx="70" cy="60" r="12" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="96" cy="48" r="9" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="122" cy="62" r="14" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="146" cy="44" r="7" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
