@@ -10,7 +10,7 @@ use Prumo\Services\MailSettings;
 
 /**
  * Admin > E-mail: servidor SMTP externo (Gmail, Microsoft 365, SendGrid,
- * Mailgun, Amazon SES, Zoho...) ou Postfix local quando o host fica vazio.
+ * Mailgun, Amazon SES, Zoho...). Sem host SMTP, o envio fica desativado.
  */
 final class AdminEmailController extends Controller
 {
@@ -43,7 +43,7 @@ final class AdminEmailController extends Controller
         }
         Session::flash('success', $cfg['host'] !== ''
             ? 'Configuração salva. Os e-mails agora saem por ' . $cfg['host'] . '.'
-            : 'Configuração salva. Sem host SMTP, os e-mails saem pelo Postfix local.');
+            : 'Configuração salva. Sem host SMTP, o envio de e-mails fica desativado.');
         $this->redirect('/admin/email');
     }
 

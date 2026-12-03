@@ -10,9 +10,9 @@ use Prumo\Services\BrandingService;
 use Prumo\Services\MailSettings;
 
 /**
- * Envio de e-mails transacionais: por um servidor SMTP externo configurado
- * no painel (Admin > E-mail) ou, sem configuração, pelo Postfix local
- * (binário sendmail). Sem APIs proprietárias. Mensagem MIME montada à mão:
+ * Envio de e-mails transacionais pelo servidor SMTP configurado no painel
+ * (Admin > E-mail): Gmail/Workspace, Microsoft 365, Zoho, SendGrid, SES...
+ * Sem APIs proprietárias. Mensagem MIME montada à mão:
  *
  *   multipart/related
  *     ├─ multipart/alternative (text/plain + text/html)
@@ -65,7 +65,7 @@ final class Mailer
         $html = '<p>Este é um e-mail de teste de <strong>' . e($platform) . '</strong>.</p>'
             . '<p>Se você recebeu esta mensagem, o envio está funcionando.</p>';
         $text = "Este é um e-mail de teste de {$platform}.\nSe você recebeu esta mensagem, o envio está funcionando.\n";
-        $transport = $cfg['host'] !== '' ? 'smtp' : 'postfix';
+        $transport = $cfg['host'] !== '' ? 'smtp' : 'none';
         try {
             $this->deliver($cfg, $to, 'E-mail de teste', $html, $text);
             return ['ok' => true, 'message' => 'Mensagem aceita pelo servidor.', 'transcript' => $this->lastTranscript, 'transport' => $transport];
@@ -78,8 +78,7 @@ final class Mailer
     private array $lastTranscript = [];
 
     /**
-     * Monta a mensagem MIME e entrega pelo SMTP externo (se configurado)
-     * ou pelo Postfix local.
+     * Monta a mensagem MIME e entrega pelo SMTP configurado.
      * @param array<string,mixed> $cfg
      * @param list<array{cid:string,path:string,mime:string}> $inline
      */
@@ -155,45 +154,16 @@ final class Mailer
             return;
         }
 
-        if (Env::get('MAIL_TRANSPORT', 'sendmail') === 'log') {
-            $this->lastTranscript[] = '* MAIL_TRANSPORT=log: mensagem gravada em storage/logs/mail.log';
+        if (Env::get('MAIL_TRANSPORT', 'smtp') === 'log') {
             // Modo de desenvolvimento: grava a mensagem em storage/logs/mail.log
+            $this->lastTranscript[] = '* MAIL_TRANSPORT=log: mensagem gravada em storage/logs/mail.log';
             if (!file_put_contents(PRUMO_ROOT . '/storage/logs/mail.log', $message . "\r\n\r\n", FILE_APPEND | LOCK_EX)) {
                 throw new \RuntimeException('Falha ao gravar storage/logs/mail.log');
             }
             return;
         }
 
-        $this->pipeToSendmail($message, $from);
-    }
-
-    private function pipeToSendmail(string $message, string $from): void
-    {
-        $binary = Env::get('SENDMAIL_PATH', '/usr/sbin/sendmail');
-        $this->lastTranscript[] = '* Entregando ao Postfix local via ' . $binary;
-        if (!is_executable($binary)) {
-            throw new \RuntimeException('sendmail não encontrado em ' . $binary . ' (o Postfix está instalado?)');
-        }
-        // Comando em array: sem shell, sem injeção de argumentos.
-        $process = proc_open([$binary, '-t', '-i', '-f', $from], [
-            0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w'],
-        ], $pipes);
-        if (!is_resource($process)) {
-            throw new \RuntimeException('Falha ao iniciar o sendmail.');
-        }
-        // O sendmail do Postfix espera quebras de linha Unix.
-        fwrite($pipes[0], str_replace("\r\n", "\n", $message));
-        fclose($pipes[0]);
-        $stderr = stream_get_contents($pipes[2]);
-        fclose($pipes[1]);
-        fclose($pipes[2]);
-        $code = proc_close($process);
-        if ($code !== 0) {
-            throw new \RuntimeException('sendmail retornou ' . $code . ': ' . trim((string) $stderr));
-        }
-        $this->lastTranscript[] = '* Mensagem entregue à fila do Postfix (acompanhe com: journalctl -u postfix -f)';
+        throw new \RuntimeException('Nenhum servidor SMTP configurado. Configure em Admin > E-mail.');
     }
 
     private static function cleanHeader(?string $value): string
