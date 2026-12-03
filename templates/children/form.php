@@ -68,7 +68,7 @@ $voice = $old ? !empty($old['voice_enabled']) : ($child === null || (bool) $chil
 </form>
 
 <?php if ($editing): ?>
-<details class="card danger-zone">
+<details class="card form--wide danger-zone">
   <summary>Excluir este perfil</summary>
   <p>Isso apaga o perfil, todo o histórico de evolução e as fotos e áudios enviados. Não é possível desfazer.</p>
   <form method="post" action="/criancas/<?= (int) $child['id'] ?>/excluir" class="form">

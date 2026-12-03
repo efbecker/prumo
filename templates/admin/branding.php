@@ -47,7 +47,7 @@
   </div>
 </form>
 
-<section class="card">
+<section class="card form--wide">
   <h2>Restaurar padrões</h2>
   <p class="muted">Remove o arquivo enviado e volta a usar a imagem padrão.</p>
   <div class="header-actions">
