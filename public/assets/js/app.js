@@ -25,7 +25,7 @@ const csrf = document.querySelector('meta[name=csrf-token]')?.content;
 document.querySelectorAll('[data-recorder]').forEach((box) => {
   const start = box.querySelector('[data-rec-start]');
   const stop = box.querySelector('[data-rec-stop]');
-  const status = box.querySelector('[data-rec-status]');
+  const status = box.parentElement.querySelector('[data-rec-status]');
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
     start.hidden = true;
     return;

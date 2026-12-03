@@ -7,8 +7,12 @@
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header class="topbar">
   <a class="topbar__brand" href="/painel">
-    <img src="<?= e($brand['logo_url']) ?>" alt="" class="topbar__logo">
-    <span class="topbar__name"><?= e($brand['platform_name']) ?></span>
+    <?php if ($brand['has_logo']): ?>
+      <img src="<?= e($brand['logo_url']) ?>" alt="<?= e($brand['platform_name']) ?>" class="topbar__logo">
+    <?php else: ?>
+      <img src="/assets/img/default-mark.svg" alt="" class="topbar__mark">
+      <span class="topbar__name"><?= e($brand['platform_name']) ?></span>
+    <?php endif; ?>
   </a>
   <?php if ($currentUser): ?>
   <nav class="topbar__nav" aria-label="Menu principal">

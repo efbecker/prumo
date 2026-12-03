@@ -1,6 +1,6 @@
 <?php
 /**
- * Cartão de foto + voz de um item.
+ * Cartão de foto + voz de um item (página "Fotos e voz" e editor de atividades).
  * Espera $mi = [key, label, image (padrão ou null), kinds, img (linha ou null),
  *               aud (linha ou null), endpoint (URL de envio), hint (opcional)].
  */
@@ -19,46 +19,54 @@ $hasAudio = in_array('audio', $mi['kinds'], true);
   <?php if (!empty($mi['hint'])): ?><p class="small muted media-item__hint"><?= e($mi['hint']) ?></p><?php endif; ?>
 
   <?php if ($hasImage): ?>
-  <div class="media-item__row">
-    <form method="post" action="<?= e($mi['endpoint']) ?>" enctype="multipart/form-data" class="media-form">
-      <?= csrf_field() ?>
-      <input type="hidden" name="target_key" value="<?= e($mi['key']) ?>">
-      <input type="hidden" name="media_type" value="image">
-      <label class="file-label">
-        <span><?= $mi['img'] ? 'Trocar foto' : 'Enviar foto' ?></span>
-        <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required data-autosubmit>
-      </label>
-    </form>
-    <?php if ($mi['img']): ?>
-      <form method="post" action="/midias/<?= (int) $mi['img']['id'] ?>/excluir" class="inline-form">
-        <?= csrf_field() ?><button class="link-button small" type="submit">Remover foto</button>
+  <div class="media-item__section">
+    <p class="media-item__label">Foto</p>
+    <div class="media-actions">
+      <form method="post" action="<?= e($mi['endpoint']) ?>" enctype="multipart/form-data" class="media-form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="target_key" value="<?= e($mi['key']) ?>">
+        <input type="hidden" name="media_type" value="image">
+        <label class="btn btn--small file-btn">
+          <?= $mi['img'] ? 'Trocar foto' : 'Enviar foto' ?>
+          <input type="file" name="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp" required data-autosubmit>
+        </label>
       </form>
-    <?php endif; ?>
+      <?php if ($mi['img']): ?>
+        <form method="post" action="/midias/<?= (int) $mi['img']['id'] ?>/excluir" class="media-form">
+          <?= csrf_field() ?><button class="btn btn--small btn--quiet" type="submit">Remover foto</button>
+        </form>
+      <?php endif; ?>
+    </div>
   </div>
   <?php endif; ?>
 
   <?php if ($hasAudio): ?>
-  <div class="audio-box">
+  <div class="media-item__section">
+    <p class="media-item__label">Voz</p>
     <?php if ($mi['aud']): ?>
       <audio controls preload="none" src="/media/<?= (int) $mi['aud']['id'] ?>"></audio>
-      <form method="post" action="/midias/<?= (int) $mi['aud']['id'] ?>/excluir" class="inline-form">
-        <?= csrf_field() ?><button class="link-button small" type="submit">Remover áudio</button>
-      </form>
+    <?php else: ?>
+      <p class="small muted media-item__empty">Nenhum áudio gravado.</p>
     <?php endif; ?>
-    <div class="recorder" data-recorder data-endpoint="<?= e($mi['endpoint']) ?>" data-target="<?= e($mi['key']) ?>">
+    <div class="media-actions recorder" data-recorder data-endpoint="<?= e($mi['endpoint']) ?>" data-target="<?= e($mi['key']) ?>">
       <button type="button" class="btn btn--small" data-rec-start><?= $mi['aud'] ? 'Gravar de novo' : 'Gravar voz' ?></button>
-      <button type="button" class="btn btn--small" data-rec-stop hidden>Parar e salvar</button>
-      <span class="small muted" data-rec-status aria-live="polite"></span>
+      <button type="button" class="btn btn--small btn--primary" data-rec-stop hidden>Parar e salvar</button>
+      <form method="post" action="<?= e($mi['endpoint']) ?>" enctype="multipart/form-data" class="media-form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="target_key" value="<?= e($mi['key']) ?>">
+        <input type="hidden" name="media_type" value="audio">
+        <label class="btn btn--small file-btn">
+          Enviar arquivo
+          <input type="file" name="file" class="visually-hidden" accept="audio/*" required data-autosubmit>
+        </label>
+      </form>
+      <?php if ($mi['aud']): ?>
+        <form method="post" action="/midias/<?= (int) $mi['aud']['id'] ?>/excluir" class="media-form">
+          <?= csrf_field() ?><button class="btn btn--small btn--quiet" type="submit">Remover áudio</button>
+        </form>
+      <?php endif; ?>
     </div>
-    <form method="post" action="<?= e($mi['endpoint']) ?>" enctype="multipart/form-data" class="media-form">
-      <?= csrf_field() ?>
-      <input type="hidden" name="target_key" value="<?= e($mi['key']) ?>">
-      <input type="hidden" name="media_type" value="audio">
-      <label class="file-label file-label--quiet">
-        <span>ou enviar arquivo de áudio</span>
-        <input type="file" name="file" accept="audio/*" required data-autosubmit>
-      </label>
-    </form>
+    <span class="small muted" data-rec-status aria-live="polite"></span>
   </div>
   <?php endif; ?>
 </article>
