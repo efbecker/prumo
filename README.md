@@ -11,11 +11,31 @@ Plataforma web **open-source, multiusuário e auto-hospedada** de jogos e ativid
 
 ## Instalação (Debian 13)
 
+Em um servidor Debian 13 recém-criado, basta uma linha:
+
 ```bash
-git clone https://github.com/efbecker/prumo.git
-cd prumo
+curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
+  | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org --dkim --certbot
+```
+
+O script baixa o código do GitHub para `/usr/local/src/prumo` e instala a partir dessa cópia. Tudo depois de `--` são as opções do instalador (tabela abaixo). Se `--domain` for omitido, ele é perguntado no terminal. Para fixar uma versão, use `--ref v1.0.0` (branch ou tag).
+
+Prefere ler o script antes de executar?
+
+```bash
+curl -fsSLo install.sh https://raw.githubusercontent.com/efbecker/prumo/main/install.sh
+less install.sh
+sudo bash install.sh --domain prumo.exemplo.org --email voce@exemplo.org
+```
+
+Ou a partir de um clone:
+
+```bash
+git clone https://github.com/efbecker/prumo.git && cd prumo
 sudo ./install.sh --domain prumo.exemplo.org --email voce@exemplo.org --dkim --certbot
 ```
+
+**Atualizar** é rodar o mesmo comando de novo: ele baixa a versão nova e reaplica a configuração.
 
 O script é **idempotente**: pode ser executado de novo para atualizar o código, sem perder senhas, chaves, uploads ou mídias.
 
@@ -29,6 +49,7 @@ O script é **idempotente**: pode ser executado de novo para atualizar o código
 | `--dkim` | Instala o OpenDKIM, gera a chave (seletor `prumo`) e mostra o registro DNS. |
 | `--certbot` | Emite certificado Let's Encrypt (o DNS precisa apontar para o servidor). Sem ele, usa um certificado autoassinado. |
 | `--skip-packages` | Não executa `apt-get` (reexecuções rápidas). |
+| `--ref` | Branch ou tag baixada no modo curl (padrão `main`). |
 
 O que o `install.sh` faz:
 

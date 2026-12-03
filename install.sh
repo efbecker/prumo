@@ -10,8 +10,15 @@
 # Pode ser executado várias vezes: não recria o que já existe e preserva
 # senhas, chaves, uploads e mídias privadas.
 #
-# Uso:
+# Uso (uma linha, sem clonar nada):
+#   curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
+#     | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org
+#
+# Uso a partir de um clone do repositório:
 #   sudo ./install.sh --domain prumo.exemplo.org --email voce@exemplo.org
+#
+# Quando executado via curl, o script baixa o código (tarball do GitHub) para
+# /usr/local/src/prumo e continua a instalação a partir dessa cópia.
 #
 # Opções:
 #   --domain NOME            domínio público (obrigatório)
@@ -24,7 +31,16 @@
 #   --dkim                   instala OpenDKIM e gera a chave de assinatura
 #   --certbot                emite certificado Let's Encrypt (requer DNS apontado)
 #   --skip-packages          não executa apt-get (útil em reexecuções rápidas)
+#   --ref NOME               branch ou tag a baixar no modo curl (padrão: main)
+#
+# Variáveis opcionais: PRUMO_REPO (padrão efbecker/prumo), PRUMO_REF,
+# PRUMO_SRC_DIR (padrão /usr/local/src/prumo) e PRUMO_<OPÇÃO> para cada opção.
 # =============================================================================
+
+# Todo o script fica dentro de main(): o bash só começa a executar depois de
+# ler o arquivo inteiro, então um download interrompido no "curl | bash" não
+# roda pela metade.
+main() {
 set -Eeuo pipefail
 umask 027
 
@@ -34,7 +50,15 @@ warn() { printf '\033[1;33m[aviso]\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31m[erro]\033[0m %s\n' "$*" >&2; exit 1; }
 trap 'die "falha na linha $LINENO: $BASH_COMMAND"' ERR
 
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ORIG_ARGS=("$@")
+SRC_DIR=""
+SELF="${BASH_SOURCE[0]:-}"
+if [[ -n "$SELF" && -f "$SELF" ]]; then
+  SRC_DIR="$(cd "$(dirname "$SELF")" && pwd)"
+fi
+REPO="${PRUMO_REPO:-efbecker/prumo}"
+REF="${PRUMO_REF:-main}"
+BOOTSTRAP_DIR="${PRUMO_SRC_DIR:-/usr/local/src/prumo}"
 
 DOMAIN="${PRUMO_DOMAIN:-}"
 ADMIN_EMAIL="${PRUMO_EMAIL:-}"
@@ -64,12 +88,19 @@ while [[ $# -gt 0 ]]; do
     --dkim)            WITH_DKIM=1; shift ;;
     --certbot)         WITH_CERTBOT=1; shift ;;
     --skip-packages)   SKIP_PACKAGES=1; shift ;;
-    -h|--help)         sed -n '2,32p' "$0"; exit 0 ;;
+    --ref)             REF="${2:?}"; shift 2 ;;
+    -h|--help)         usage; exit 0 ;;
     *)                 die "opção desconhecida: $1 (use --help)" ;;
   esac
 done
 
-[[ $EUID -eq 0 ]] || die "execute como root (sudo ./install.sh ...)"
+[[ $EUID -eq 0 ]] || die "execute como root (sudo ./install.sh ... ou ... | sudo bash -s -- ...)"
+
+# No "curl | bash" a entrada padrão é o próprio script: pergunta pelo terminal.
+if [[ -z "$DOMAIN" ]] && { : </dev/tty; } 2>/dev/null; then
+  read -r -p "Domínio público da plataforma (ex.: prumo.exemplo.org): " DOMAIN </dev/tty || true
+  [[ -n "$ADMIN_EMAIL" ]] || read -r -p "E-mail do administrador (opcional): " ADMIN_EMAIL </dev/tty || true
+fi
 [[ -n "$DOMAIN" ]] || die "informe --domain"
 [[ "$DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] || die "domínio inválido: $DOMAIN"
 [[ "$APP_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "--app-dir inválido"
@@ -87,6 +118,37 @@ if [[ -r /etc/os-release ]]; then
 fi
 
 export DEBIAN_FRONTEND=noninteractive
+
+# ------------------------------------------- 0. modo curl: baixa o código
+if [[ -z "$SRC_DIR" || ! -f "$SRC_DIR/database/schema.sql" ]]; then
+  [[ -z "${PRUMO_BOOTSTRAPPED:-}" ]] || die "código-fonte incompleto em $SRC_DIR"
+  [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "PRUMO_REPO inválido: $REPO"
+  [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ ]] || die "--ref inválido: $REF"
+  [[ "$BOOTSTRAP_DIR" =~ ^/[A-Za-z0-9._/-]+$ && "$BOOTSTRAP_DIR" != "/" ]] || die "PRUMO_SRC_DIR inválido"
+  if ! command -v curl >/dev/null || ! command -v tar >/dev/null; then
+    apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates tar
+  fi
+  log "Baixando $REPO@$REF para $BOOTSTRAP_DIR"
+  STAGE="$(mktemp -d)"
+  curl -fsSL --proto '=https' --tlsv1.2 --retry 3 \
+    "https://codeload.github.com/$REPO/tar.gz/$REF" | tar -xz -C "$STAGE" --strip-components=1
+  [[ -f "$STAGE/install.sh" && -f "$STAGE/database/schema.sql" ]] \
+    || die "o pacote baixado não parece ser o Prumo"
+  [[ "$(realpath -m "$BOOTSTRAP_DIR")" != "$(realpath -m "$APP_DIR")" ]] \
+    || die "PRUMO_SRC_DIR não pode ser o mesmo diretório da aplicação"
+  if [[ -e "$BOOTSTRAP_DIR" ]]; then
+    # Só substitui uma cópia anterior do Prumo, nunca um diretório qualquer.
+    [[ -f "$BOOTSTRAP_DIR/install.sh" && -f "$BOOTSTRAP_DIR/database/schema.sql" ]] \
+      || die "$BOOTSTRAP_DIR já existe e não é uma cópia do Prumo; defina outro PRUMO_SRC_DIR"
+    rm -rf "$BOOTSTRAP_DIR"
+  fi
+  mkdir -p "$(dirname "$BOOTSTRAP_DIR")"
+  mv "$STAGE" "$BOOTSTRAP_DIR"
+  chmod 0750 "$BOOTSTRAP_DIR"
+  # Continua com o instalador da versão baixada (mesmas opções).
+  exec env PRUMO_BOOTSTRAPPED=1 PRUMO_DOMAIN="$DOMAIN" PRUMO_EMAIL="$ADMIN_EMAIL" \
+    bash "$BOOTSTRAP_DIR/install.sh" "${ORIG_ARGS[@]}"
+fi
 
 # --------------------------------------------------------------- 1. pacotes
 install_packages() {
@@ -419,3 +481,30 @@ cat <<INFO
          porta 25 de saída: nesse caso use --relayhost.
 ============================================================================
 INFO
+}
+
+usage() {
+  cat <<'USAGE'
+Prumo — instalador para Debian 13
+
+  curl -fsSL https://raw.githubusercontent.com/efbecker/prumo/main/install.sh \
+    | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org [opções]
+
+  sudo ./install.sh --domain prumo.exemplo.org --email voce@exemplo.org [opções]
+
+Opções:
+  --domain NOME            domínio público (obrigatório; perguntado se faltar)
+  --email ENDEREÇO         contato do administrador (Let's Encrypt e avisos)
+  --app-dir CAMINHO        destino da aplicação (padrão: /var/www/prumo)
+  --mail-from ENDEREÇO     remetente dos e-mails (padrão: no-reply@DOMÍNIO)
+  --relayhost HOST:PORTA   relay SMTP autenticado, ex.: [smtp.provedor.com]:587
+  --relay-user USUÁRIO     usuário do relay
+  --relay-password SENHA   senha do relay (ou variável PRUMO_RELAY_PASSWORD)
+  --dkim                   instala OpenDKIM e gera a chave de assinatura
+  --certbot                emite certificado Let's Encrypt (requer DNS apontado)
+  --skip-packages          não executa apt-get
+  --ref NOME               branch ou tag a baixar no modo curl (padrão: main)
+USAGE
+}
+
+main "$@"
