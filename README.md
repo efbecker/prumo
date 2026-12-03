@@ -73,6 +73,20 @@ sudo -u www-data php /var/www/prumo/bin/prumo promote outra.pessoa@exemplo.org
 sudo -u www-data php /var/www/prumo/bin/prumo test-mail voce@exemplo.org
 ```
 
+### E-mail: Postfix local ou SMTP externo
+
+Por padrão os e-mails saem pelo **Postfix local** configurado pelo instalador. Para usar um provedor externo (Gmail/Google Workspace, Microsoft 365, Zoho, SendGrid, Mailgun, Amazon SES, Brevo…), entre como administrador em **E-mail** (`/admin/email`) e informe host, porta, segurança (STARTTLS, SSL/TLS ou nenhuma), timeout, usuário, senha, remetente e se o certificado TLS deve ser validado. O botão **Enviar e-mail de teste** usa os valores do formulário mesmo sem salvar e, se falhar, mostra a conversa SMTP completa (sem a senha). A senha fica cifrada no banco (AES-256-GCM com chave derivada do `APP_KEY` do `.env`). Deixe o host vazio para voltar ao Postfix.
+
+### Atualizar o servidor
+
+```bash
+cd /
+curl -fsSL "https://raw.githubusercontent.com/efbecker/prumo/main/install.sh?v=$(date +%s)" \
+  | sudo bash -s -- --domain prumo.exemplo.org --email voce@exemplo.org --dkim --skip-packages
+```
+
+O `?v=` evita que um cache devolva o script antigo. Senhas, chaves, uploads, mídias e configurações salvas no banco são preservados.
+
 ### DNS para boa entrega de e-mail
 
 Ao final, o instalador imprime os registros a criar:
@@ -107,8 +121,8 @@ prumo/
 │   ├── bootstrap.php, helpers.php, routes.php
 │   ├── Core/                   # Env, Database (PDO), Router, Request, Session, Csrf, View, SecurityHeaders
 │   ├── Auth/                   # Auth (Argon2id), RateLimiter (PostgreSQL), PasswordReset
-│   ├── Mail/Mailer.php         # MIME + sendmail do Postfix
-│   ├── Controllers/            # Auth, Password, Dashboard, Child, Media, Game, AdminBranding
+│   ├── Mail/                   # Mailer (MIME), SmtpClient (STARTTLS/SSL/AUTH), Postfix via sendmail
+│   ├── Controllers/            # Auth, Password, Dashboard, Child, Media, Game, AdminBranding, AdminEmail
 │   ├── Repositories/           # acesso a dados (sempre filtrando pelo dono)
 │   ├── Services/               # BrandingService, ImageProcessor (GD), MediaService
 │   └── Games/SequenceCatalog.php

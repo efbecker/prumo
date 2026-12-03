@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Prumo\Controllers\AdminBrandingController;
+use Prumo\Controllers\AdminEmailController;
 use Prumo\Controllers\AuthController;
 use Prumo\Controllers\ChildController;
 use Prumo\Controllers\DashboardController;
@@ -49,5 +50,8 @@ $router->post('/api/criancas/{child}/sessoes', [GameController::class, 'storeSes
 $router->get('/admin/branding', [AdminBrandingController::class, 'show']);
 $router->post('/admin/branding', [AdminBrandingController::class, 'update']);
 $router->post('/admin/branding/restaurar', [AdminBrandingController::class, 'reset']);
+$router->get('/admin/email', [AdminEmailController::class, 'show']);
+$router->post('/admin/email', [AdminEmailController::class, 'update']);
+$router->post('/admin/email/teste', [AdminEmailController::class, 'test']);
 
 return $router;

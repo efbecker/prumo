@@ -80,3 +80,52 @@ document.querySelectorAll('[data-recorder]').forEach((box) => {
     start.hidden = false;
   });
 });
+
+// Admin > E-mail: porta sugerida pela segurança e teste de envio sem salvar.
+const smtpForm = document.getElementById('smtp-form');
+if (smtpForm) {
+  const security = document.getElementById('smtp-security');
+  const port = document.getElementById('smtp-port');
+  const defaults = { starttls: '587', ssl: '465', none: '25' };
+  security.addEventListener('change', () => {
+    const wanted = defaults[security.value];
+    if ([...port.options].some((o) => o.value === wanted)) port.value = wanted;
+  });
+
+  const btn = document.getElementById('smtp-test-btn');
+  const result = document.getElementById('smtp-test-result');
+  const transcript = document.getElementById('smtp-transcript');
+  btn.addEventListener('click', async () => {
+    const data = new FormData(smtpForm);
+    data.delete('clear_password');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    result.hidden = true;
+    transcript.hidden = true;
+    try {
+      const res = await fetch(btn.dataset.endpoint, {
+        method: 'POST',
+        body: data,
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'X-CSRF-Token': data.get('_csrf') },
+      });
+      const json = await res.json().catch(() => ({ ok: false, message: 'Resposta inválida do servidor (HTTP ' + res.status + ').' }));
+      result.className = 'flash ' + (json.ok ? 'flash--success' : 'flash--error');
+      result.textContent = json.ok
+        ? 'Enviado! ' + (json.message || '') + ' Confira a caixa de entrada (e o spam).'
+        : 'Falhou: ' + (json.message || 'erro desconhecido');
+      result.hidden = false;
+      if (!json.ok && Array.isArray(json.transcript) && json.transcript.length) {
+        transcript.textContent = json.transcript.join('\n');
+        transcript.hidden = false;
+      }
+    } catch (err) {
+      result.className = 'flash flash--error';
+      result.textContent = 'Falhou: ' + err.message;
+      result.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Enviar e-mail de teste';
+    }
+  });
+}

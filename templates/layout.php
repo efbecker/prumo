@@ -15,6 +15,7 @@
     <a href="/painel">Painel</a>
     <?php if ($currentUser['role'] === 'admin'): ?>
       <a href="/admin/branding">Identidade visual</a>
+      <a href="/admin/email">E-mail</a>
     <?php endif; ?>
     <form method="post" action="/logout" class="inline-form">
       <?= csrf_field() ?>

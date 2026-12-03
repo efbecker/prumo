@@ -138,7 +138,7 @@ if [[ -z "$SRC_DIR" ]]; then
   log "Baixando $REPO@$REF para $BOOTSTRAP_DIR"
   STAGE="$(mktemp -d)"
   curl -fsSL --proto '=https' --tlsv1.2 --retry 3 \
-    "https://codeload.github.com/$REPO/tar.gz/$REF" | tar -xz -C "$STAGE" --strip-components=1
+    "https://codeload.github.com/$REPO/tar.gz/$REF" | tar -xz --no-same-owner -m -C "$STAGE" --strip-components=1
   [[ -f "$STAGE/install.sh" && -f "$STAGE/database/schema.sql" ]] \
     || die "o pacote baixado não parece ser o Prumo"
   [[ "$(realpath -m "$BOOTSTRAP_DIR")" != "$(realpath -m "$APP_DIR")" ]] \
