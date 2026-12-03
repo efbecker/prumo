@@ -127,6 +127,54 @@ fi
 
 export DEBIAN_FRONTEND=noninteractive
 
+# ------------------------------------------------ relógio (NTP) antes do apt
+# Relógio atrasado faz o apt recusar assinaturas ("Not live until ...") e o
+# tar reclamar de arquivos "no futuro". Ativa NTP e, se preciso, acerta pela
+# hora HTTP de um servidor confiável.
+clock_offset() {
+  # Diferença (s) entre a hora local e o cabeçalho Date de deb.debian.org.
+  command -v curl >/dev/null 2>&1 || return 1
+  local hdr="" remote url
+  for url in https://deb.debian.org/ https://www.cloudflare.com/ https://raw.githubusercontent.com/; do
+    hdr="$(curl -sSI --max-time 8 "$url" 2>/dev/null | tr -d '\r' | sed -n 's/^[Dd]ate: //p' | head -n1)"
+    [[ -n "$hdr" ]] && break
+  done
+  [[ -n "$hdr" ]] || return 1
+  remote="$(date -d "$hdr" +%s 2>/dev/null)" || return 1
+  echo $(( remote - $(date +%s) ))
+}
+sync_clock() {
+  [[ -n "${PRUMO_BOOTSTRAPPED:-}" ]] && return 0   # já feito na primeira etapa
+  if command -v timedatectl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
+    if ! systemctl list-unit-files systemd-timesyncd.service >/dev/null 2>&1 \
+       || ! systemctl cat systemd-timesyncd.service >/dev/null 2>&1; then
+      # O índice principal costuma estar válido mesmo com o relógio atrasado.
+      apt-get install -y -qq --no-install-recommends systemd-timesyncd >/dev/null 2>&1 \
+        || { apt-get update -qq >/dev/null 2>&1 || true
+             apt-get install -y -qq --no-install-recommends systemd-timesyncd >/dev/null 2>&1 || true; }
+    fi
+    systemctl enable --now systemd-timesyncd >/dev/null 2>&1 || true
+    timedatectl set-ntp true >/dev/null 2>&1 || true
+    local i
+    for i in $(seq 1 15); do
+      [[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == "yes" ]] && break
+      sleep 1
+    done
+  fi
+  local off
+  off="$(clock_offset)" || { warn "não foi possível conferir o relógio; se o apt reclamar de assinatura \"Not live until\", acerte a hora do servidor"; return 0; }
+  if (( off > 60 || off < -60 )); then
+    warn "relógio do servidor está ${off}s fora da hora certa; ajustando pela hora HTTPS de referência"
+    if date -s "@$(( $(date +%s) + off ))" >/dev/null 2>&1; then
+      hwclock --systohc >/dev/null 2>&1 || true
+      log "Relógio ajustado: $(date '+%d/%m/%Y %H:%M:%S %Z')"
+    else
+      warn "sem permissão para ajustar o relógio (container?). Corrija a hora no host/hypervisor e rode de novo."
+    fi
+  fi
+}
+sync_clock
+
 # ------------------------------------------- 0. modo curl: baixa o código
 if [[ -z "$SRC_DIR" ]]; then
   [[ -z "${PRUMO_BOOTSTRAPPED:-}" ]] || die "código-fonte incompleto em $SRC_DIR"
