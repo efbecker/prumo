@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Fechar o sanduíche">
+<title>Fechar o sanduíche</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<ellipse cx="100" cy="128" rx="74" ry="14" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M52 118 h96 v8 q0 6 -6 6 h-84 q-6 0 -6 -6z" fill="#efd3a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M50 112 h100 l-4 8 h-92z" fill="#f3dc7a" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52 112 v-18 q0 -20 22 -20 q10 -12 26 -4 q16 -8 26 4 q22 0 22 20 v18z" fill="#efd3a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

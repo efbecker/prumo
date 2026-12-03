@@ -1,0 +1,94 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Ferramenta de linha de comando do Prumo.
+ *
+ *   php bin/prumo create-admin "Nome" email@exemplo.org   (pede a senha)
+ *   php bin/prumo promote email@exemplo.org
+ *   php bin/prumo demote email@exemplo.org
+ *   php bin/prumo maintenance                             (limpeza; usado pelo cron)
+ *   php bin/prumo test-mail email@exemplo.org
+ */
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+require dirname(__DIR__) . '/src/bootstrap.php';
+
+use Prumo\Auth\Auth;
+use Prumo\Auth\PasswordReset;
+use Prumo\Auth\RateLimiter;
+use Prumo\Mail\Mailer;
+use Prumo\Repositories\UserRepository;
+
+function fail(string $msg): never
+{
+    fwrite(STDERR, "Erro: {$msg}\n");
+    exit(1);
+}
+
+function ask_hidden(string $prompt): string
+{
+    echo $prompt;
+    $tty = posix_isatty(STDIN);
+    if ($tty) {
+        shell_exec('stty -echo');
+    }
+    $value = rtrim((string) fgets(STDIN), "\r\n");
+    if ($tty) {
+        shell_exec('stty echo');
+        echo "\n";
+    }
+    return $value;
+}
+
+$command = $argv[1] ?? 'help';
+$repo = new UserRepository();
+
+switch ($command) {
+    case 'create-admin':
+        [$name, $email] = [$argv[2] ?? '', $argv[3] ?? ''];
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            fail('uso: create-admin "Nome" email@exemplo.org');
+        }
+        if ($repo->emailExists($email)) {
+            fail('já existe um usuário com este e-mail (use "promote").');
+        }
+        $password = getenv('PRUMO_ADMIN_PASSWORD') ?: ask_hidden('Senha: ');
+        $confirm = getenv('PRUMO_ADMIN_PASSWORD') ?: ask_hidden('Confirme a senha: ');
+        if ($errors = Auth::validatePassword($password, $confirm)) {
+            fail(implode(' ', $errors));
+        }
+        $user = $repo->create($name, $email, Auth::hashPassword($password), 'admin');
+        echo "Administrador criado: {$user['email']} (id {$user['id']})\n";
+        break;
+
+    case 'promote':
+    case 'demote':
+        $user = $repo->findByEmailWithHash($argv[2] ?? '');
+        if (!$user) {
+            fail('usuário não encontrado.');
+        }
+        $repo->setRole((int) $user['id'], $command === 'promote' ? 'admin' : 'parent');
+        echo "Papel de {$user['email']} agora é " . ($command === 'promote' ? 'admin' : 'parent') . ".\n";
+        break;
+
+    case 'maintenance':
+        $a = RateLimiter::purgeOld();
+        $b = PasswordReset::purgeOld();
+        echo "Tentativas antigas removidas: {$a}; tokens expirados removidos: {$b}\n";
+        break;
+
+    case 'test-mail':
+        $to = $argv[2] ?? '';
+        $ok = (new Mailer())->send($to, 'Teste de e-mail', '<p>O Postfix está entregando mensagens.</p>', "O Postfix está entregando mensagens.\n");
+        echo $ok ? "Mensagem entregue ao Postfix. Acompanhe com: journalctl -u postfix -f\n" : "Falha no envio (veja o log do PHP).\n";
+        exit($ok ? 0 : 1);
+
+    default:
+        echo "Comandos: create-admin, promote, demote, maintenance, test-mail\n";
+}

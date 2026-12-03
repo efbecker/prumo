@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Colocar o bloco pequeno">
+<title>Colocar o bloco pequeno</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<rect x="56" y="108" width="88" height="36" rx="6" fill="#b7c9e2" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="70" y="78" width="60" height="30" rx="6" fill="#e8cfc0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="82" y="54" width="36" height="24" rx="6" fill="#c5d9c0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

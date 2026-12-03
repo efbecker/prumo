@@ -1,0 +1,98 @@
+# =====================================================================
+# Prumo — VirtualHost Apache2 (gerado pelo install.sh)
+# Placeholders: {{DOMAIN}} {{APP_DIR}} {{SSL_CERT}} {{SSL_KEY}}
+# =====================================================================
+
+<VirtualHost *:80>
+    ServerName {{DOMAIN}}
+    DocumentRoot {{APP_DIR}}/public
+
+    RewriteEngine On
+    # Mantém o desafio ACME (Let's Encrypt) acessível por HTTP.
+    RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+    RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
+
+    <Directory {{APP_DIR}}/public>
+        Options -Indexes
+        AllowOverride None
+        Require all granted
+    </Directory>
+</VirtualHost>
+
+<IfModule mod_ssl.c>
+<VirtualHost *:443>
+    ServerName {{DOMAIN}}
+    DocumentRoot {{APP_DIR}}/public
+
+    SSLEngine on
+    SSLCertificateFile    {{SSL_CERT}}
+    SSLCertificateKeyFile {{SSL_KEY}}
+    SSLProtocol           -all +TLSv1.2 +TLSv1.3
+    SSLHonorCipherOrder   off
+    SSLSessionTickets     off
+
+    # Tudo fora de public/ é inacessível (src/, templates/, storage/, .env).
+    <Directory {{APP_DIR}}>
+        Options None
+        AllowOverride None
+        Require all denied
+    </Directory>
+
+    <Directory {{APP_DIR}}/public>
+        Options -Indexes -Includes -ExecCGI
+        AllowOverride None
+        Require all granted
+    </Directory>
+
+    # Front controller (mod_rewrite): o que não for arquivo vai para index.php.
+    RewriteEngine On
+    RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
+    RewriteRule ^ /index.php [L]
+
+    # Nunca servir arquivos ocultos (.htaccess, .env, .git...).
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+
+    # -----------------------------------------------------------------
+    # Uploads de branding: SOMENTE imagens; nenhuma execução de script.
+    # -----------------------------------------------------------------
+    <Directory {{APP_DIR}}/public/uploads>
+        Options -Indexes -ExecCGI -Includes -FollowSymLinks
+        AllowOverride None
+        <IfModule php_module>
+            php_admin_flag engine off
+        </IfModule>
+        RemoveHandler .php .phtml .phar .pht .phps .php3 .php4 .php5 .php7 .php8 .cgi .pl .py .sh .shtml
+        RemoveType .php .phtml .phar .pht .phps
+        SetHandler none
+        # Lista de permissão: nega tudo e libera apenas nomes de imagem gerados pela aplicação.
+        <FilesMatch ".*">
+            Require all denied
+        </FilesMatch>
+        <FilesMatch "^(logo|favicon|banner)-[a-f0-9]{24}\.(png|jpg|ico)$">
+            Require all granted
+        </FilesMatch>
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set Content-Security-Policy "default-src 'none'; sandbox"
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </Directory>
+
+    <Directory {{APP_DIR}}/public/assets>
+        Header set Cache-Control "public, max-age=86400"
+    </Directory>
+
+    # Cabeçalhos de segurança (o PHP também os envia nas páginas dinâmicas).
+    # "set" (sem "always") substitui o mesmo cabeçalho vindo do PHP: sem duplicatas.
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "same-origin"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header unset X-Powered-By
+
+    LimitRequestBody 12582912
+
+    ErrorLog  ${APACHE_LOG_DIR}/prumo-error.log
+    CustomLog ${APACHE_LOG_DIR}/prumo-access.log combined
+</VirtualHost>
+</IfModule>

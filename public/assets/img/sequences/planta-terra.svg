@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Colocar terra no vaso">
+<title>Colocar terra no vaso</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<path d="M62 92 h76 l-10 52 h-56z" fill="#d9a58a" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="56" y="84" width="88" height="14" rx="5" fill="#e3b79f" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 86 q38 -16 76 0z" fill="#8b6b55"/><path d="M150 30 l-24 34" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 58 l12 10 l-10 12 q-12 -4 -14 -14z" fill="#b5cbe6" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

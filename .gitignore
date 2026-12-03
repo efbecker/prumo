@@ -1,0 +1,9 @@
+/.env
+/storage/private_media/*
+!/storage/private_media/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/public/uploads/branding/*
+!/public/uploads/branding/.htaccess
+.DS_Store
+*.swp

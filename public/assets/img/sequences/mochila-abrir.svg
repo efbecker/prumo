@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Abrir a mochila">
+<title>Abrir a mochila</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<rect x="58" y="70" width="84" height="74" rx="16" fill="#9db8d9" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 72 q34 -14 68 0 l-6 10 q-28 -8 -56 0z" fill="#4f6378"/>
+<path d="M70 70 q30 -40 60 0" fill="#b5cbe6" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 70 70)"/>
+<rect x="74" y="104" width="52" height="24" rx="6" fill="#b5cbe6" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 50 q14 10 6 26" fill="none" stroke="#b9b1a0" stroke-width="3" stroke-linecap="round"/><path d="M150 72 l6 6 l6 -8" fill="none" stroke="#b9b1a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
