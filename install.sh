@@ -59,6 +59,13 @@ fi
 REPO="${PRUMO_REPO:-efbecker/prumo}"
 REF="${PRUMO_REF:-main}"
 BOOTSTRAP_DIR="${PRUMO_SRC_DIR:-/usr/local/src/prumo}"
+# Só é um checkout válido se tiver a estrutura do Prumo; caso contrário
+# (ex.: "curl | bash" executado dentro de /home/usuario) baixa o código.
+if [[ -n "$SRC_DIR" && ! ( -f "$SRC_DIR/database/schema.sql" && -f "$SRC_DIR/src/bootstrap.php" ) ]]; then
+  SRC_DIR=""
+fi
+# Diretório neutro: evita avisos do psql/runuser ao rodar a partir de um $HOME.
+cd /
 
 DOMAIN="${PRUMO_DOMAIN:-}"
 ADMIN_EMAIL="${PRUMO_EMAIL:-}"
@@ -120,7 +127,7 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 
 # ------------------------------------------- 0. modo curl: baixa o código
-if [[ -z "$SRC_DIR" || ! -f "$SRC_DIR/database/schema.sql" ]]; then
+if [[ -z "$SRC_DIR" ]]; then
   [[ -z "${PRUMO_BOOTSTRAPPED:-}" ]] || die "código-fonte incompleto em $SRC_DIR"
   [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "PRUMO_REPO inválido: $REPO"
   [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ ]] || die "--ref inválido: $REF"
@@ -183,6 +190,8 @@ log "PHP $PHP_VERSION com pdo_pgsql, gd, fileinfo, mbstring, openssl e Argon2id"
 # --------------------------------------------------- 2. código da aplicação
 log "Publicando a aplicação em $APP_DIR"
 mkdir -p "$APP_DIR"
+[[ -f "$SRC_DIR/src/bootstrap.php" && -f "$SRC_DIR/public/index.php" ]] \
+  || die "origem $SRC_DIR não contém o código do Prumo"
 if [[ "$(realpath "$SRC_DIR")" != "$(realpath "$APP_DIR")" ]]; then
   rsync -a --delete \
     --exclude '.git/' --exclude '.env' \
@@ -403,7 +412,18 @@ PidFile             /run/opendkim/opendkim.pid
 OversignHeaders     From
 UserID              opendkim
 CONF
-  systemctl enable --now opendkim >/dev/null 2>&1 || true
+  # No Debian, /etc/default/opendkim pode definir SOCKET e o systemd o passa
+  # por linha de comando (sobrepondo o .conf): alinha os dois.
+  if [[ -f /etc/default/opendkim ]]; then
+    if grep -qE '^SOCKET=' /etc/default/opendkim; then
+      sed -i -E 's|^SOCKET=.*|SOCKET=inet:8891@127.0.0.1|' /etc/default/opendkim
+    else
+      echo 'SOCKET=inet:8891@127.0.0.1' >> /etc/default/opendkim
+    fi
+  fi
+  [[ -x /lib/opendkim/opendkim.service.generate ]] && /lib/opendkim/opendkim.service.generate || true
+  systemctl daemon-reload || true
+  systemctl enable opendkim >/dev/null 2>&1 || true
   systemctl restart opendkim
   postconf -e \
     "milter_default_action = accept" \
