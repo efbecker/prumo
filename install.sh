@@ -163,7 +163,7 @@ install_packages() {
   log "Instalando pacotes"
   local pkgs=(
     apache2 libapache2-mod-php
-    php php-cli php-pgsql php-gd php-mbstring
+    php php-cli php-common php-pgsql php-gd php-mbstring
     postgresql postgresql-client
     ssl-cert ca-certificates openssl rsync cron curl
   )
@@ -190,9 +190,34 @@ fi
 PHP_VERSION="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 php -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' \
   || die "PHP 8.3+ é necessário (encontrado $PHP_VERSION)"
-for ext in pdo_pgsql gd fileinfo mbstring openssl; do
-  php -m | grep -qix "$ext" || die "extensão PHP ausente: $ext"
-done
+# Garante cada extensão: instala o pacote da versão exata do PHP, recria o
+# .ini se ele tiver sido apagado (--force-confmiss) e habilita no CLI e no Apache.
+php_has_ext() { php -m 2>/dev/null | grep -qix "$1"; }
+ensure_php_ext() {
+  local ext="$1" mod="$2" pkg="$3"
+  php_has_ext "$ext" && return 0
+  warn "extensão PHP $ext ausente; instalando/reativando $pkg"
+  if [[ -n "$pkg" ]]; then
+    apt-get update -qq || true
+    apt-get install -y -qq --no-install-recommends "$pkg" || true
+    php_has_ext "$ext" && { phpenmod -v "$PHP_VERSION" "$mod" 2>/dev/null || true; return 0; }
+    apt-get install -y -qq --reinstall -o Dpkg::Options::=--force-confmiss "$pkg" || true
+  fi
+  # .ini apagado ou módulo marcado como "desativado pelo admin": restaura e reativa.
+  local ini="/etc/php/$PHP_VERSION/mods-available/$mod.ini" src
+  if [[ ! -f "$ini" ]]; then
+    src="$(ls /usr/share/php"$PHP_VERSION"-*/"$mod"/"$mod".ini /usr/share/php"$PHP_VERSION"-common/common/"$mod".ini 2>/dev/null | head -n1 || true)"
+    [[ -n "$src" ]] && install -m 644 "$src" "$ini"
+  fi
+  rm -f /var/lib/php/modules/"$PHP_VERSION"/*/disabled_by_admin/"$mod"
+  phpenmod -v "$PHP_VERSION" -s ALL "$mod" 2>/dev/null || true
+  php_has_ext "$ext" || die "extensão PHP ausente: $ext (tente: apt install --reinstall $pkg)"
+}
+ensure_php_ext pdo_pgsql pdo_pgsql "php$PHP_VERSION-pgsql"
+ensure_php_ext gd        gd        "php$PHP_VERSION-gd"
+ensure_php_ext mbstring  mbstring  "php$PHP_VERSION-mbstring"
+ensure_php_ext fileinfo  fileinfo  "php$PHP_VERSION-common"
+ensure_php_ext openssl   openssl   "php$PHP_VERSION-common"
 php -r 'exit(defined("PASSWORD_ARGON2ID") ? 0 : 1);' || die "PHP sem suporte a Argon2id"
 log "PHP $PHP_VERSION com pdo_pgsql, gd, fileinfo, mbstring, openssl e Argon2id"
 
