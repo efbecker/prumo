@@ -176,7 +176,21 @@ install_packages() {
   apt-get update -qq
   apt-get install -y -qq --no-install-recommends "${pkgs[@]}"
 }
-(( SKIP_PACKAGES )) || install_packages
+if (( SKIP_PACKAGES )); then
+  # --skip-packages só vale se tudo já estiver instalado; senão instala mesmo assim.
+  missing=()
+  for bin in php psql apache2ctl postconf rsync openssl; do
+    command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
+  done
+  (( WITH_DKIM ))    && ! command -v opendkim-genkey >/dev/null 2>&1 && missing+=(opendkim-genkey)
+  (( WITH_CERTBOT )) && ! command -v certbot >/dev/null 2>&1 && missing+=(certbot)
+  if (( ${#missing[@]} )); then
+    warn "--skip-packages ignorado: faltam ${missing[*]}; instalando pacotes"
+    install_packages
+  fi
+else
+  install_packages
+fi
 
 PHP_VERSION="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 php -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' \
