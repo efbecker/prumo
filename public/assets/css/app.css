@@ -185,3 +185,13 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Admin > E-mail ---------- */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+@media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+.smtp-form { max-width: 860px; }
+.divider { border: 0; border-top: 1px solid var(--line); margin: .5rem 0; width: 100%; }
+.test-row { display: flex; gap: .75rem; flex-wrap: wrap; }
+.test-row input { flex: 1 1 260px; width: auto; }
+.transcript { background: #2f3a39; color: #e9efe9; padding: 1rem; border-radius: var(--radius-sm); font-size: .8rem; line-height: 1.45; max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-all; margin: 0; }
+.smtp-status { margin-bottom: 1.25rem; }
