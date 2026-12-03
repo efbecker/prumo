@@ -3,6 +3,7 @@
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^assets/v[0-9a-f]{8,40}/(.+)$ assets/$1 [L]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>

@@ -46,6 +46,9 @@
 
     # Front controller (mod_rewrite): o que não for arquivo vai para index.php.
     RewriteEngine On
+    # Arquivos estáticos versionados (/assets/v<versão>/...): cada atualização
+    # muda a versão na URL, então navegador e Cloudflare nunca usam CSS/JS velho.
+    RewriteRule ^/assets/v[0-9a-f]{8,40}/(.+)$ /assets/$1 [L]
     RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
     RewriteRule ^ /index.php [L]
 

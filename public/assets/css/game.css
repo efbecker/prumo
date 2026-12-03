@@ -96,6 +96,7 @@
 .rs-step.is-masked .rs-step__pic, .rs-step.is-masked .rs-step__label { visibility: hidden; }
 .rs-step.is-masked .rs-step__mask { display: grid; place-items: center; position: absolute; inset: 0; font-size: 1.8rem; font-weight: 700; color: #c9c2b2; }
 .rs-step.is-masked { border-style: dashed; background: #faf8f3; }
+.rs-step__num { font-size: 1.4rem !important; color: #7aa89c; }
 .rs-card { cursor: pointer; touch-action: manipulation; }
 
 /* ---------- Detetive de Funções ---------- */
@@ -128,11 +129,11 @@
 .tt-turn__text { font-size: clamp(1.2rem, 3.2vw, 1.8rem); font-weight: 700; }
 .tt-turn--child.is-active { opacity: 1; background: #e3f0e6; border-color: #9cc3b8; }
 .tt-turn--friend.is-active { opacity: 1; background: #e6edf6; border-color: #b7c9e2; }
-.tt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 1.6vw, 1rem); width: min(760px, 100%); }
+.tt-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 1.6vw, 1rem); width: min(760px, 100%); }
 .tt-grid[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(420px, 100%); }
 .tt-grid[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(600px, 100%); }
 .tt-grid[data-count="10"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tt-card { position: relative; aspect-ratio: 4 / 4.6; padding: 0; border: 2px solid #e1dbcf; border-radius: 18px; background: #fff; cursor: pointer; font: inherit; color: inherit; touch-action: manipulation; overflow: hidden; transition: box-shadow .3s ease, opacity .3s ease, border-color .3s ease; }
+.tt-card { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid #e1dbcf; border-radius: 18px; background: #fff; cursor: pointer; font: inherit; color: inherit; touch-action: manipulation; overflow: hidden; transition: box-shadow .3s ease, opacity .3s ease, border-color .3s ease; }
 .tt-card__back, .tt-card__front { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .5rem; transition: opacity .35s ease; }
 .tt-card__back { background: repeating-linear-gradient(45deg, #dcebe6 0 12px, #e8f2ee 12px 24px); }
 .tt-card__front { opacity: 0; }
@@ -145,9 +146,14 @@
 .tt-score { margin: 0; color: #5c6866; font-size: 1.05rem; }
 
 @media (max-width: 640px) {
+  .sm-tray { gap: .5rem; padding: 3.25rem .5rem .75rem; }
+  .sm-card { width: calc(50% - .25rem); max-width: 170px; padding: .5rem; }
+  .fd-question { font-size: 1.2rem; }
   .tt-turn { padding: .5rem; gap: .5rem; }
-  .tt-turn__avatar { width: 36px; height: 36px; font-size: 1rem; }
-  .tt-grid, .tt-grid[data-count="10"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tt-turn__avatar { width: 32px; height: 32px; font-size: 1rem; }
+  .tt-turn__text { font-size: 1.05rem; }
+  .tt-grid[data-count="10"], .tt-grid[data-count="12"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tt-card__label { font-size: .7rem; }
   .rs-step { width: calc((100vw - 3rem) / 5.4); min-width: 56px; }
   .rs-step__label { display: none; }
 }
@@ -160,7 +166,6 @@
   .sm-slot { width: calc((100vw - 3rem) / 4.4); min-width: 64px; }
   .sm-slot__number { font-size: 1.4rem; }
   .sm-slot__label { display: none; }
-  .sm-card { width: min(44vw, 170px); }
 }
 
 @media (max-height: 640px) {

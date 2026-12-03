@@ -31,3 +31,34 @@ function json_for_html(mixed $data): string
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
     );
 }
+
+/**
+ * Versão dos arquivos estáticos (CSS/JS): muda sempre que algum deles muda.
+ * Vai no caminho (/assets/v<versão>/...) para que os imports relativos dos
+ * módulos JS herdem a mesma versão e nenhum cache sirva arquivo antigo.
+ */
+function asset_version(): string
+{
+    static $version = null;
+    if ($version === null) {
+        $stamp = '';
+        foreach (['css', 'js'] as $dir) {
+            $base = PRUMO_ROOT . '/public/assets/' . $dir;
+            if (!is_dir($base)) {
+                continue;
+            }
+            $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $file) {
+                $stamp .= $file->getPathname() . ':' . $file->getMTime() . ':' . $file->getSize() . ';';
+            }
+        }
+        $version = substr(md5($stamp), 0, 10);
+    }
+    return $version;
+}
+
+/** URL versionada de um arquivo em public/assets (ex.: asset('css/app.css')). */
+function asset(string $path): string
+{
+    return '/assets/v' . asset_version() . '/' . ltrim($path, '/');
+}

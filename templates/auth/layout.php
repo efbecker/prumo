@@ -21,6 +21,6 @@
     </div>
   </main>
 </div>
-<script src="/assets/js/app.js" type="module"></script>
+<script src="<?= e(asset('js/app.js')) ?>" type="module"></script>
 </body>
 </html>

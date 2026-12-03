@@ -33,6 +33,6 @@
   <?php require __DIR__ . '/partials/flash.php'; ?>
   <?= $content ?>
 </main>
-<script src="/assets/js/app.js" type="module"></script>
+<script src="<?= e(asset('js/app.js')) ?>" type="module"></script>
 </body>
 </html>

@@ -61,7 +61,9 @@ class RoutineSimulator {
   async startRepetition() {
     this.stepIndex = 0;
     this.scheduleItems = this.steps.map((step, i) => el('li', { class: 'rs-step', 'data-index': String(i) },
-      el('span', { class: 'rs-step__pic' }, picture(this.engine, step)),
+      el('span', { class: 'rs-step__pic' }, this.engine.mediaFor(step.mediaKey, 'image') || step.image
+        ? picture(this.engine, step)
+        : el('span', { class: 'g-textpic rs-step__num', 'aria-hidden': 'true' }, String(i + 1))),
       el('span', { class: 'rs-step__label' }, step.label),
       el('span', { class: 'rs-step__mask', 'aria-hidden': 'true' }, '?'),
       el('span', { class: 'rs-step__check', 'aria-hidden': 'true' }, '✓')));
