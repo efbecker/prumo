@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Guardar o caderno">
+<title>Guardar o caderno</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<rect x="58" y="70" width="84" height="74" rx="16" fill="#9db8d9" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 72 q34 -14 68 0 l-6 10 q-28 -8 -56 0z" fill="#4f6378"/>
+<path d="M70 70 q30 -40 60 0" fill="#b5cbe6" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 70 70)"/>
+<rect x="74" y="104" width="52" height="24" rx="6" fill="#b5cbe6" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(0 4)"><rect x="76" y="2" width="48" height="34" rx="4" fill="#a8c5b5" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M82 2 v34" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M92 14 h24 M92 22 h18" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M100 46 v18 m-8 -8 l8 8 l8 -8" fill="none" stroke="#b9b1a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0"/>
+</svg>

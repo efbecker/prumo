@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Estilos do motor terapêutico e do Módulo 1.
+   Regras: tons pastéis, nada piscante ou giratório, transições lentas e
+   curtas, alvos de toque grandes (≥ 64 px), layout previsível.
+   ========================================================================== */
+.game-body { margin: 0; background: #f3f1ea; overflow: hidden; height: 100dvh; }
+.te-root { display: flex; flex-direction: column; height: 100dvh; font-family: var(--font); color: #34413f; }
+
+/* ---------- Barra fixa de progresso e controles ---------- */
+.te-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem; padding: .75rem clamp(.75rem, 3vw, 2rem); background: #fbfaf6; border-bottom: 1px solid #e6e1d6; }
+.te-progress { flex: 1; min-width: 0; }
+.te-progress__track { height: 18px; background: #e7e3d9; border-radius: 999px; overflow: hidden; }
+.te-progress__fill { height: 100%; width: 0; background: linear-gradient(90deg, #9cc3b8, #8bb6aa); border-radius: 999px; transition: width .6s ease; }
+.te-progress__text { margin: .35rem 0 0; font-size: .95rem; color: #5c6866; }
+.te-controls { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.te-btn { min-height: 48px; padding: .55rem 1.1rem; border-radius: 12px; border: 1px solid #ddd7ca; background: #fff; color: #34413f; font: inherit; font-weight: 600; cursor: pointer; }
+.te-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px #f2d9a6; }
+.te-btn--ghost { background: transparent; font-weight: 500; font-size: .9rem; }
+.te-btn--primary { background: #5b8c85; border-color: #5b8c85; color: #fff; }
+.te-btn--large { min-height: 64px; padding: .8rem 1.8rem; font-size: 1.15rem; }
+.te-hold { position: relative; overflow: hidden; }
+.te-hold__fill { position: absolute; inset: 0; width: 0; background: #e8e2d4; transition: width 0s; }
+.te-hold.is-holding .te-hold__fill { width: 100%; transition: width 1.2s linear; }
+.te-hold__label { position: relative; }
+
+/* ---------- Palco ---------- */
+.te-stage { flex: 1; overflow: auto; padding: clamp(.75rem, 3vw, 2rem); transition: opacity .22s ease; outline: none; }
+.te-stage.is-leaving { opacity: 0; }
+
+/* ---------- Dicas ---------- */
+.te-hint-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 20; }
+.te-hint-full { box-shadow: 0 0 0 5px #f1c987, 0 0 32px 10px rgba(255, 226, 160, .7) !important; }
+.te-hint-outline { box-shadow: 0 0 0 4px #c9dcd5 !important; }
+
+/* ---------- Bloqueio suave (sem vermelho, sem tremor) ---------- */
+.te-resting { opacity: .5; filter: saturate(.6); pointer-events: none; }
+
+/* ---------- Mestre das Sequências ---------- */
+.sm-screen { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: clamp(.75rem, 2.5vh, 1.5rem); }
+.sm-title { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: .5rem 0 0; text-align: center; }
+.sm-subtitle { font-size: 1.2rem; color: #5c6866; margin: 0; text-align: center; }
+.sm-activity-title { font-size: clamp(1.2rem, 3vw, 1.6rem); margin: 0; color: #4c5b59; }
+
+.sm-menu { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; width: 100%; }
+.sm-menu li { display: flex; }
+.sm-menu__item { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 1.1rem; border: 2px solid #e3ded2; border-radius: 22px; background: #fff; cursor: pointer; font: inherit; color: inherit; transition: border-color .2s ease; }
+.sm-menu__item:hover, .sm-menu__item:focus-visible { border-color: #9cc3b8; outline: none; }
+.sm-menu__item img { width: 100%; max-width: 200px; aspect-ratio: 5 / 4; object-fit: contain; border-radius: 14px; }
+.sm-menu__title { font-size: 1.2rem; font-weight: 650; }
+.sm-menu__desc { color: #6b7775; }
+
+.sm-timeline { list-style: none; padding: 0; margin: 0; display: flex; gap: clamp(.4rem, 1.5vw, 1rem); justify-content: center; flex-wrap: wrap; width: 100%; }
+.sm-slot { position: relative; width: clamp(96px, 16vw, 160px); aspect-ratio: 4 / 4.4; border: 3px dashed #d5cfc1; border-radius: 18px; background: #faf8f3; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .4rem; text-align: center; transition: border-color .3s ease, background-color .3s ease; }
+.sm-slot__number { font-size: 2rem; font-weight: 700; color: #c9c2b2; }
+.sm-slot.is-next { border-color: #9cc3b8; background: #eef6f2; }
+.sm-slot.is-next .sm-slot__number { color: #7aa89c; }
+.sm-slot.is-filled { border-style: solid; border-color: #cfe0d9; background: #fff; }
+.sm-slot img { width: 100%; flex: 1; min-height: 0; object-fit: contain; }
+.sm-slot__label { font-size: clamp(.7rem, 1.4vw, .9rem); line-height: 1.2; color: #4c5b59; margin-top: .2rem; }
+
+.sm-instruction { font-size: clamp(1.15rem, 2.8vw, 1.5rem); font-weight: 600; margin: 0; min-height: 1.6em; text-align: center; color: #4c5b59; }
+
+.sm-tray { display: flex; gap: clamp(.75rem, 2.5vw, 1.75rem); justify-content: center; flex-wrap: wrap; width: 100%; min-height: clamp(170px, 30vh, 260px); padding: 3.75rem 1rem 1rem; /* espaço para a seta de dica */ background: #ece8df; border-radius: 24px; }
+.sm-card { position: relative; width: clamp(130px, 20vw, 210px); display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .7rem; border: 2px solid #e1dbcf; border-radius: 20px; background: #fff; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; font: inherit; color: inherit; transition: box-shadow .3s ease, opacity .3s ease; }
+.sm-card img { width: 100%; aspect-ratio: 5 / 4; object-fit: contain; pointer-events: none; border-radius: 12px; }
+.sm-card__label { font-size: clamp(.9rem, 1.8vw, 1.05rem); font-weight: 600; text-align: center; line-height: 1.25; }
+.sm-card:focus-visible { outline: none; box-shadow: 0 0 0 4px #f2d9a6; }
+.sm-card.is-dragging { cursor: grabbing; z-index: 10; box-shadow: 0 10px 28px rgba(52, 65, 63, .18); }
+.sm-card.is-returning { transition: transform .45s ease, box-shadow .3s ease, opacity .3s ease; }
+.sm-card.is-placing { z-index: 10; transition: transform .42s ease; }
+.sm-praise { align-self: center; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 650; color: #4f7d76; margin: 0; }
+
+.sm-screen--done { padding-top: 2rem; }
+.sm-done__img { width: min(260px, 60vw); }
+.sm-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+
+@media (max-width: 640px) {
+  .te-header { flex-wrap: wrap; gap: .5rem; }
+  .te-progress { flex-basis: 100%; }
+  .te-controls { width: 100%; justify-content: space-between; }
+  .te-btn--ghost { min-height: 44px; padding: .4rem .7rem; font-size: .85rem; }
+  .sm-slot { width: calc((100vw - 3rem) / 4.4); min-width: 64px; }
+  .sm-slot__number { font-size: 1.4rem; }
+  .sm-slot__label { display: none; }
+  .sm-card { width: min(44vw, 170px); }
+}
+
+@media (max-height: 640px) {
+  .sm-slot { width: clamp(80px, 12vw, 120px); }
+  .sm-card { width: clamp(110px, 16vw, 170px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .te-progress__fill, .te-stage, .sm-card, .sm-slot { transition: none !important; }
+}

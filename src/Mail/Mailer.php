@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prumo\Mail;
+
+use Prumo\Core\Env;
+use Prumo\Core\View;
+use Prumo\Services\BrandingService;
+
+/**
+ * Envio de e-mails transacionais pelo Postfix local (binário sendmail),
+ * sem APIs externas. Mensagem MIME montada à mão:
+ *
+ *   multipart/related
+ *     ├─ multipart/alternative (text/plain + text/html)
+ *     └─ logotipo inline (Content-ID: <logo@prumo>)
+ */
+final class Mailer
+{
+    public function sendTemplate(string $to, string $subject, string $template, array $data = []): bool
+    {
+        $brand = BrandingService::instance();
+        $logoFile = $brand->logoFileForEmail();
+        $data += [
+            'platformName' => $brand->get('platform_name'),
+            'hasLogo'      => $logoFile !== null,
+        ];
+        $html = View::capture('emails/layout', $data + [
+            'body' => View::capture('emails/' . $template, $data),
+        ]);
+        $text = View::capture('emails/' . $template . '_text', $data);
+
+        $inline = [];
+        if ($logoFile !== null) {
+            $inline[] = ['cid' => 'logo@prumo', 'path' => $logoFile, 'mime' => 'image/png'];
+        }
+        return $this->send($to, $subject, $html, $text, $inline);
+    }
+
+    /**
+     * @param list<array{cid:string,path:string,mime:string}> $inline
+     */
+    public function send(string $to, string $subject, string $html, string $text, array $inline = []): bool
+    {
+        $to = self::cleanHeader($to);
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            error_log('[prumo][mail] destinatário inválido');
+            return false;
+        }
+        $from = self::cleanHeader(Env::get('MAIL_FROM', 'no-reply@localhost'));
+        $fromName = self::cleanHeader(Env::get('MAIL_FROM_NAME', BrandingService::instance()->get('platform_name')));
+        $domain = substr(strrchr($from, '@') ?: '@localhost', 1);
+
+        $outer = 'rel_' . bin2hex(random_bytes(12));
+        $alt = 'alt_' . bin2hex(random_bytes(12));
+
+        $headers = [
+            'From: ' . mb_encode_mimeheader($fromName, 'UTF-8', 'Q') . " <{$from}>",
+            "To: {$to}",
+            'Subject: ' . mb_encode_mimeheader(self::cleanHeader($subject), 'UTF-8', 'Q'),
+            'Date: ' . date(DATE_RFC2822),
+            'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $domain . '>',
+            'MIME-Version: 1.0',
+            'Auto-Submitted: auto-generated',
+            'X-Auto-Response-Suppress: All',
+        ];
+
+        $altPart = "--{$alt}\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\n"
+            . "Content-Transfer-Encoding: quoted-printable\r\n\r\n"
+            . quoted_printable_encode($text) . "\r\n"
+            . "--{$alt}\r\n"
+            . "Content-Type: text/html; charset=UTF-8\r\n"
+            . "Content-Transfer-Encoding: quoted-printable\r\n\r\n"
+            . quoted_printable_encode($html) . "\r\n"
+            . "--{$alt}--\r\n";
+
+        if ($inline === []) {
+            $headers[] = "Content-Type: multipart/alternative; boundary=\"{$alt}\"";
+            $body = $altPart;
+        } else {
+            $headers[] = "Content-Type: multipart/related; boundary=\"{$outer}\"; type=\"multipart/alternative\"";
+            $body = "--{$outer}\r\nContent-Type: multipart/alternative; boundary=\"{$alt}\"\r\n\r\n" . $altPart;
+            foreach ($inline as $file) {
+                $data = @file_get_contents($file['path']);
+                if ($data === false) {
+                    continue;
+                }
+                $body .= "--{$outer}\r\n"
+                    . "Content-Type: {$file['mime']}\r\n"
+                    . "Content-Transfer-Encoding: base64\r\n"
+                    . "Content-ID: <{$file['cid']}>\r\n"
+                    . "Content-Disposition: inline; filename=\"logo.png\"\r\n\r\n"
+                    . chunk_split(base64_encode($data), 76, "\r\n");
+            }
+            $body .= "--{$outer}--\r\n";
+        }
+
+        $message = implode("\r\n", $headers) . "\r\n\r\n" . $body;
+
+        if (Env::get('MAIL_TRANSPORT', 'sendmail') === 'log') {
+            // Modo de desenvolvimento: grava a mensagem em storage/logs/mail.log
+            return (bool) file_put_contents(PRUMO_ROOT . '/storage/logs/mail.log', $message . "\r\n\r\n", FILE_APPEND | LOCK_EX);
+        }
+
+        return $this->pipeToSendmail($message, $from);
+    }
+
+    private function pipeToSendmail(string $message, string $from): bool
+    {
+        $binary = Env::get('SENDMAIL_PATH', '/usr/sbin/sendmail');
+        if (!is_executable($binary)) {
+            error_log('[prumo][mail] sendmail não encontrado em ' . $binary);
+            return false;
+        }
+        // Comando em array: sem shell, sem injeção de argumentos.
+        $process = proc_open([$binary, '-t', '-i', '-f', $from], [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes);
+        if (!is_resource($process)) {
+            error_log('[prumo][mail] falha ao iniciar sendmail');
+            return false;
+        }
+        // O sendmail do Postfix espera quebras de linha Unix.
+        fwrite($pipes[0], str_replace("\r\n", "\n", $message));
+        fclose($pipes[0]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $code = proc_close($process);
+        if ($code !== 0) {
+            error_log('[prumo][mail] sendmail retornou ' . $code . ': ' . trim((string) $stderr));
+            return false;
+        }
+        return true;
+    }
+
+    private static function cleanHeader(?string $value): string
+    {
+        return trim(str_replace(["\r", "\n", "\0"], '', (string) $value));
+    }
+}

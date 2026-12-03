@@ -1,0 +1,11 @@
+# Usado apenas em hospedagens com AllowOverride. O install.sh configura as
+# mesmas regras direto no VirtualHost (AllowOverride None, mais rápido e seguro).
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

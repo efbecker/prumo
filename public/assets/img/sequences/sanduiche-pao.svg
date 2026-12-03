@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Pegar o pão">
+<title>Pegar o pão</title>
+<rect width="200" height="160" rx="18" fill="#f7f4ec"/>
+<ellipse cx="100" cy="146" rx="70" ry="7" fill="#e9e3d6"/>
+<ellipse cx="100" cy="128" rx="74" ry="14" fill="#ffffff" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 118 v-30 q0 -16 18 -16 q8 -10 18 -2 q8 -8 18 2 q18 0 18 16 v30z" fill="#efd3a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M106 118 v-30 q0 -16 18 -16 q8 -10 18 -2 q8 -8 18 2 q18 0 18 16 v30z" fill="#efd3a0" stroke="#5d6b69" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

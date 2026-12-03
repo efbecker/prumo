@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" role="img" aria-label="Prumo">
+  <title>Prumo</title>
+  <path d="M36 6 v20" stroke="#8aa9a3" stroke-width="3" stroke-linecap="round"/>
+  <path d="M22 30 h28 l-14 34 z" fill="#5b8c85" stroke="#47736d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="26" y="24" width="20" height="8" rx="3" fill="#a8c5b5"/>
+  <text x="66" y="47" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="650" fill="#33403f">Prumo</text>
+</svg>
