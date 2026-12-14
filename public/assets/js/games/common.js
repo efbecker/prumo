@@ -4,6 +4,7 @@
  * clínicas do TherapeuticEngine; aqui só há apresentação.
  */
 import { el } from '../engine/TherapeuticEngine.js';
+import { attachActivityTimers } from '../timer/ActivityTimer.js';
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,6 +49,13 @@ function coverFor(engine, activity, fallbackItem) {
  * @param {(a: object) => void} o.onPick
  */
 export function menuScreen({ engine, config, subtitle, firstItem, count, onPick }) {
+  engine.stopActivityTimer?.();
+  // Veio da ponte do relógio ("Agora: …"): abre direto a atividade pedida.
+  if (config.autostart) {
+    const wanted = config.activities.find((a) => String(a.key) === String(config.autostart));
+    config.autostart = null;
+    if (wanted) setTimeout(() => onPick(wanted), 0);
+  }
   engine.setProgress(0, 1, '');
   engine.progressText.textContent = 'Escolha uma atividade';
   const list = el('ul', { class: 'sm-menu' });
@@ -87,5 +95,8 @@ export function doneScreen({ engine, config, image, title, subtitle, onAgain, on
 export function boot(GameClass) {
   const root = document.getElementById('game-root');
   const config = JSON.parse(document.getElementById(root.dataset.configId).textContent);
-  return new GameClass(root, config);
+  const game = new GameClass(root, config);
+  const timer = game.engine ? attachActivityTimers(game.engine, config) : null;
+  if (timer) game.engine.stopActivityTimer = () => timer.stop();
+  return game;
 }
