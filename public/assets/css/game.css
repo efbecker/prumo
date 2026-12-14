@@ -171,14 +171,50 @@
 
 .vt-clock { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(.5rem, 2vh, 1rem); }
 .vt-disk-wrap { width: min(90vw, 560px, calc(100dvh - 340px)); min-width: 200px; aspect-ratio: 1; flex: none; }
-.vt-disk { width: 100%; height: 100%; display: block; }
-.vt-disk__face { fill: #fbfaf6; stroke: #e1dbcf; stroke-width: 6; transition: fill 1.2s ease; }
-.vt-disk__tick { stroke: #cfc8b8; stroke-width: 4; stroke-linecap: round; }
-.vt-disk__sector { transition: fill .6s linear; }
-.vt-disk__knob { fill: #ffffff; stroke: #cfc8b8; stroke-width: 3; }
-.vt-disk.is-done .vt-disk__face { fill: #e8a091; stroke: #dc8f80; }
-.vt-disk.is-glowing { animation: vt-glow 3.2s ease-in-out infinite; }
-@keyframes vt-glow { 0%, 100% { opacity: 1; } 50% { opacity: .78; } }
+.vt-disk { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Mostrador (ClockFace.js) */
+.cf { display: block; }
+.cf-face { fill: #fffdf7; transition: fill 1.2s ease; }
+.cf-tick { stroke: #b8c4d6; stroke-width: 2; stroke-linecap: round; }
+.cf-tick--major { stroke: #6f7f96; stroke-width: 3.5; }
+.cf-num { font: 700 21px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.cf-stars { opacity: 0; }
+.cf-stars path { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.cf-knob { transform-box: view-box; transform-origin: 200px 200px; }
+.cf-eyes { transform-box: fill-box; transform-origin: center; }
+.cf.is-animated .cf-eyes { animation: cf-blink 5.5s ease-in-out infinite; }
+.cf.is-animated .cf-knob { animation: cf-breathe 4s ease-in-out infinite; }
+.cf.is-done .cf-face { fill: #fbd9d1; }
+.cf.is-done .cf-stars { opacity: 1; }
+.cf.is-done .cf-stars path { opacity: 1; }
+.cf.is-animated.is-done .cf-knob { animation: cf-hop 1.6s ease-in-out infinite; }
+.cf.is-animated.is-done .cf-stars path { animation: cf-twinkle 2.4s ease-in-out infinite; }
+.cf.is-animated.is-done .cf-stars path:nth-child(2) { animation-delay: .4s; }
+.cf.is-animated.is-done .cf-stars path:nth-child(3) { animation-delay: .8s; }
+.cf.is-animated.is-done .cf-stars path:nth-child(4) { animation-delay: 1.2s; }
+.cf.is-animated.is-done .cf-stars path:nth-child(5) { animation-delay: 1.6s; }
+@keyframes cf-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes cf-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes cf-hop { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-8px) scale(1.05); } 60% { transform: translateY(0) scale(1); } }
+@keyframes cf-twinkle { 0%, 100% { opacity: .35; transform: scale(.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+
+.vt-look { display: grid; grid-template-columns: minmax(160px, 240px) 1fr; gap: 1rem 1.5rem; align-items: start; }
+.vt-look legend { grid-column: 1 / -1; }
+.vt-look__preview { width: 100%; aspect-ratio: 1; position: sticky; top: 0; }
+.vt-look__preview .cf { width: 100%; height: 100%; }
+.vt-look__options { display: flex; flex-direction: column; gap: .45rem; }
+.vt-look__label { margin: .3rem 0 0; font-weight: 600; color: #5c6866; font-size: .95rem; }
+.vt-swatch::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .45rem; border-radius: 50%; vertical-align: -.15em; border: 1px solid rgba(0, 0, 0, .12); }
+.vt-swatch--lilas::before { background: #c3b0ea; }
+.vt-swatch--laranja::before { background: #f7b25e; }
+.vt-swatch--azul::before { background: #8fc0ec; }
+.vt-swatch--rosa::before { background: #f5b3c3; }
+.vt-swatch--branco::before { background: #f4f2ec; }
+@media (max-width: 640px) {
+  .vt-look { grid-template-columns: 1fr; }
+  .vt-look__preview { position: static; width: min(240px, 70vw); margin: 0 auto; }
+}
 .vt-numbers { margin: 0; font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 700; color: #4c5b59; font-variant-numeric: tabular-nums; }
 .vt-status { margin: 0; min-height: 1.4em; font-size: clamp(1.1rem, 2.6vw, 1.4rem); color: #6b7775; font-weight: 600; }
 .vt-status--done { font-size: clamp(1.5rem, 4.4vw, 2.3rem); color: #7a4632; }
@@ -221,6 +257,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .te-progress__fill, .te-stage, .sm-card, .sm-slot, .rs-step, .tt-card, .tt-card__front, .tt-card__back, .tt-turn, .vt-disk__face, .vt-disk__sector { transition: none !important; }
-  .vt-disk.is-glowing { animation: none; }
+  .te-progress__fill, .te-stage, .sm-card, .sm-slot, .rs-step, .tt-card, .tt-card__front, .tt-card__back, .tt-turn, .cf-face { transition: none !important; }
+  .cf * { animation: none !important; }
 }

@@ -11,46 +11,12 @@
  * tela da criança. O adulto pode espiar o tempo restante no botão "Ver tempo".
  */
 import { el } from '../engine/TherapeuticEngine.js';
+import { BUDDIES, ClockFace, STYLES, THEMES, reducedMotion } from './ClockFace.js';
 
 const STORE_KEY = 'prumo:timer';
 const PRESETS = [1, 2, 3, 5, 10, 15, 20, 30];
 const SUGGESTIONS = ['Passear', 'Lanche', 'Brincar', 'Banho', 'Hora de dormir', 'O bolo ficar pronto'];
-const COLORS = { green: '#8fc59f', yellow: '#f0cf74', red: '#e8a091' };
-const WARN_AT = 0.25; // amarelo nos últimos 25%
-const BLEND = 0.04;   // transição suave de cor (sem trocas bruscas)
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const svg = (tag, attrs = {}) => {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  return node;
-};
-
-/** Mistura duas cores hexadecimais (t de 0 a 1). */
-function mix(a, b, t) {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
-}
-
-/** Cor do disco conforme a fração de tempo que ainda resta. */
-export function colorFor(fraction) {
-  if (fraction <= 0) return COLORS.red;
-  if (fraction >= WARN_AT + BLEND) return COLORS.green;
-  if (fraction <= WARN_AT) return COLORS.yellow;
-  return mix(COLORS.yellow, COLORS.green, (fraction - WARN_AT) / BLEND);
-}
-
-/** Setor do disco: começa às 12 h e vai no sentido horário; encolhe no anti-horário. */
-export function sectorPath(fraction, c, r) {
-  if (fraction <= 0) return '';
-  if (fraction >= 0.9999) return `M ${c} ${c - r} A ${r} ${r} 0 1 1 ${c - 0.001} ${c - r} Z`;
-  const a = fraction * 2 * Math.PI;
-  const x = c + r * Math.sin(a);
-  const y = c - r * Math.cos(a);
-  return `M ${c} ${c} L ${c} ${c - r} A ${r} ${r} 0 ${fraction > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z`;
-}
+const LOOK_DEFAULTS = { theme: 'lilas', shape: 'redondo', style: 'arcoiris', buddy: 'pato', dialNumbers: true };
 
 function formatClock(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -121,7 +87,7 @@ class VisualTimer {
   /* ----------------------------- Preferências ---------------------------- */
 
   loadPrefs() {
-    const defaults = { minutes: 5, label: '', alert: 'sound', vibrate: false, showNumbers: false };
+    const defaults = { minutes: 5, label: '', alert: 'sound', vibrate: false, showNumbers: false, ...LOOK_DEFAULTS };
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
       return { ...defaults, ...saved };
@@ -169,15 +135,59 @@ class VisualTimer {
     const numbers = el('input', { type: 'checkbox', id: 'vt-numbers', checked: !!p.showNumbers });
     const canVibrate = typeof navigator.vibrate === 'function';
 
+    // Aparência, com prévia ao vivo do relógio.
+    const look = { theme: p.theme, shape: p.shape, style: p.style, buddy: p.buddy, dialNumbers: p.dialNumbers };
+    const preview = new ClockFace(look);
+    const refreshPreview = () => {
+      preview.setScale(Number(minutesInput.value) || 5);
+      preview.setProgress(0.75);
+      preview.set((Number(minutesInput.value) || 5) * 60_000 * 0.75);
+    };
+    preview.setLook(look);
+    refreshPreview();
+    minutesInput.addEventListener('input', refreshPreview);
+    presetButtons.forEach((b) => b.addEventListener('click', refreshPreview));
+
+    const choice = (key, options, labelOf, extraClass = '') => {
+      const buttons = Object.keys(options).map((value) => el('button', {
+        type: 'button', class: `vt-chip ${extraClass} ${extraClass ? extraClass + '--' + value : ''}`.trim(), 'aria-pressed': String(look[key] === value),
+        onclick: () => {
+          look[key] = value;
+          buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(options)[i] === value)));
+          preview.setLook(look);
+          refreshPreview();
+        },
+      }, labelOf(options[value])));
+      return el('div', { class: 'vt-chips' }, buttons);
+    };
+    const dialNumbers = el('input', { type: 'checkbox', id: 'vt-dial', checked: !!look.dialNumbers });
+    dialNumbers.addEventListener('change', () => { look.dialNumbers = dialNumbers.checked; preview.setLook(look); refreshPreview(); });
+
+    const appearance = el('fieldset', { class: 'vt-field vt-look' },
+      el('legend', {}, 'Aparência do relógio'),
+      el('div', { class: 'vt-look__preview' }, preview.svg),
+      el('div', { class: 'vt-look__options' },
+        el('p', { class: 'vt-look__label' }, 'Cor'),
+        choice('theme', THEMES, (t) => t.name, 'vt-swatch'),
+        el('p', { class: 'vt-look__label' }, 'Formato'),
+        choice('shape', { redondo: 'Redondo', quadrado: 'Quadrado' }, (t) => t),
+        el('p', { class: 'vt-look__label' }, 'Disco'),
+        choice('style', STYLES, (t) => t),
+        el('p', { class: 'vt-look__label' }, 'Amiguinho no botão'),
+        choice('buddy', BUDDIES, (t) => t),
+        el('label', { class: 'vt-check' }, dialNumbers, 'Números no mostrador (como num relógio de verdade)')));
+
     const form = el('form', { class: 'vt-setup', novalidate: true },
       el('header', { class: 'vt-setup__head' },
         el('h1', { class: 'sm-title' }, 'Relógio de espera'),
-        el('p', { class: 'sm-subtitle' }, 'O disco colorido vai diminuindo até sumir. Verde: ainda tem tempo. Amarelo: está quase. Vermelho: acabou.')),
+        el('p', { class: 'sm-subtitle' }, 'O disco colorido vai diminuindo até sumir. Quando some, acabou o tempo.')),
 
       el('fieldset', { class: 'vt-field' },
         el('legend', {}, 'Quanto tempo?'),
         el('div', { class: 'vt-chips' }, presetButtons),
         el('label', { class: 'vt-inline', for: 'vt-minutes' }, 'Outro valor:', minutesInput, 'minutos')),
+
+      appearance,
 
       el('fieldset', { class: 'vt-field' },
         el('legend', {}, 'O que vem depois? ', el('span', { class: 'vt-hint' }, '(opcional)')),
@@ -193,8 +203,8 @@ class VisualTimer {
 
       el('fieldset', { class: 'vt-field' },
         el('legend', {}, 'Na tela da criança'),
-        el('label', { class: 'vt-check' }, numbers, 'Mostrar os minutos que faltam'),
-        el('p', { class: 'vt-hint' }, 'Desligado, a criança vê só o disco. Você pode espiar o tempo no botão “Ver tempo”.')),
+        el('label', { class: 'vt-check' }, numbers, 'Mostrar também os minutos que faltam (ex.: 4:30)'),
+        el('p', { class: 'vt-hint' }, 'Desligado, a criança vê só o relógio. Você pode espiar o tempo no botão “Ver tempo”.')),
 
       el('div', { class: 'sm-actions' },
         el('a', { class: 'te-btn te-btn--large', href: this.config.exitUrl }, 'Voltar ao painel'),
@@ -209,6 +219,7 @@ class VisualTimer {
         alert: form.querySelector('input[name="vt-alert"]:checked')?.value === 'visual' ? 'visual' : 'sound',
         vibrate: canVibrate && vibrate.checked,
         showNumbers: numbers.checked,
+        ...look,
       };
       this.savePrefs();
       this.chime.unlock();
@@ -227,27 +238,20 @@ class VisualTimer {
     this.state = 'running';
     this.buildClock();
     this.keepAwake();
+    this.winding = true;
+    this.face.windUp(durationMs).then(() => { this.winding = false; });
     this.loop();
   }
 
   buildClock() {
-    const size = 400;
-    const c = size / 2;
-    const face = svg('svg', { viewBox: `0 0 ${size} ${size}`, class: 'vt-disk', role: 'img', 'aria-label': 'Tempo que ainda falta' });
-    face.append(svg('circle', { cx: c, cy: c, r: c - 6, class: 'vt-disk__face' }));
-    // Marcas discretas, sem números (12 posições, como num relógio).
-    for (let i = 0; i < 12; i += 1) {
-      const a = (i / 12) * 2 * Math.PI;
-      const r1 = c - 18;
-      const r2 = c - (i % 3 === 0 ? 34 : 28);
-      face.append(svg('line', {
-        x1: c + r1 * Math.sin(a), y1: c - r1 * Math.cos(a), x2: c + r2 * Math.sin(a), y2: c - r2 * Math.cos(a), class: 'vt-disk__tick',
-      }));
-    }
-    this.sector = svg('path', { class: 'vt-disk__sector' });
-    this.sectorGeom = { c, r: c - 40 };
-    face.append(this.sector, svg('circle', { cx: c, cy: c, r: 14, class: 'vt-disk__knob' }));
-    this.disk = face;
+    const p = this.prefs;
+    this.face = new ClockFace({ theme: p.theme, shape: p.shape, style: p.style, buddy: p.buddy, dialNumbers: p.dialNumbers });
+    this.face.setScale(this.total / 60_000);
+    this.face.setProgress(1);
+    this.face.set(0);
+    const face = this.face.svg;
+    face.classList.add('vt-disk');
+    if (!reducedMotion()) face.classList.add('is-animated');
 
     this.peekText = el('span', { class: 'vt-peek__text', 'aria-live': 'polite' });
     this.peekBtn = el('button', { type: 'button', class: 'te-btn te-btn--ghost', onclick: () => this.peek() }, 'Ver tempo');
@@ -321,9 +325,8 @@ class VisualTimer {
   }
 
   draw(fraction) {
-    const { c, r } = this.sectorGeom;
-    this.sector.setAttribute('d', sectorPath(fraction, c, r));
-    this.sector.setAttribute('fill', colorFor(fraction));
+    this.face.setProgress(fraction);
+    if (!this.winding || this.state !== 'running') this.face.set(this.remaining);
   }
 
   peek() {
@@ -356,6 +359,7 @@ class VisualTimer {
     this.remaining += 60_000;
     // O disco cresce, mas nunca passa do círculo inteiro.
     this.total = Math.max(this.total, this.remaining);
+    this.face.setScale(this.total / 60_000);
     this.update();
   }
 
@@ -364,11 +368,11 @@ class VisualTimer {
     this.stopLoop();
     this.releaseWake();
     this.remaining = 0;
+    this.winding = false;
     this.draw(0);
     this.numbers.hidden = true;
     this.peekText.textContent = '';
-    this.disk.classList.add('is-done');
-    if (!reducedMotion()) this.disk.classList.add('is-glowing');
+    this.face.setDone(true);
     this.status.textContent = 'Acabou o tempo!';
     this.status.classList.add('vt-status--done');
     if (this.next) this.next.firstChild.textContent = 'Agora:';

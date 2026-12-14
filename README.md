@@ -177,8 +177,10 @@ Atividades: arrumar a mochila, montar a torre de blocos, plantar uma semente e f
 
 Temporizador visual para transições e esperas do dia a dia, acessível pelo painel e pelo menu.
 
-- **Disco regressivo** (estilo Time Timer): o setor colorido encolhe no sentido anti-horário até sumir. Cores de semáforo suaves: verde, amarelo nos últimos 25% e vermelho quando acaba.
-- **Sem números para a criança** por padrão; o adulto espia o tempo restante no botão "Ver tempo" (ou liga "Mostrar os minutos").
+- **Cara de relógio de verdade** (`ClockFace.js`): moldura colorida (lilás, laranja, azul, rosa ou branco; redonda ou quadrada), mostrador com números e marcações de minuto, botão central grande que pode ser um amiguinho (pato, gato ou panda). A escala do mostrador se ajusta ao tempo (5, 10, 20, 30, 60 ou 120 min).
+- **Disco regressivo** (estilo Time Timer): o setor encolhe no sentido anti-horário até sumir. Arco-íris ou semáforo suave (verde, amarelo nos últimos 25%, vermelho no fim).
+- **Animações suaves:** o disco “ganha corda” no início, o amiguinho pisca devagar e comemora com estrelinhas no fim. Tudo desligado com `prefers-reduced-motion`.
+- **Sem contagem digital para a criança** por padrão; o adulto espia o tempo restante no botão "Ver tempo" (ou liga "Mostrar os minutos").
 - **Alerta final configurável:** som suave (três notas baixas) ou só visual, com vibração opcional. Sem tique-taque e sem piscar.
 - **O que vem depois** (opcional): "Depois: Passear" durante a espera, "Agora: Passear" no fim.
 - Pausar, +1 minuto, tela cheia, tela sempre acesa (Wake Lock) e "Segure para encerrar". Preferências ficam no aparelho (localStorage).
