@@ -18,6 +18,7 @@
   <nav class="topbar__nav" aria-label="Menu principal">
     <a href="/painel">Painel</a>
     <a href="/conteudos">Criar atividades</a>
+    <a href="/temporizador">Relógio de espera</a>
     <?php if ($currentUser['role'] === 'admin'): ?>
       <a href="/admin/branding">Identidade visual</a>
       <a href="/admin/email">E-mail</a>

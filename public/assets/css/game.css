@@ -145,6 +145,53 @@
 .tt-grid.is-waiting .tt-card { cursor: default; }
 .tt-score { margin: 0; color: #5c6866; font-size: 1.05rem; }
 
+/* ---------- Relógio de espera (temporizador visual) ---------- */
+.vt-root { display: flex; flex-direction: column; height: 100dvh; font-family: var(--font); color: #34413f; }
+.vt-stage { flex: 1; overflow: auto; padding: clamp(.75rem, 3vw, 2rem); }
+.vt-header { justify-content: space-between; }
+.vt-peek { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.vt-peek__text { color: #5c6866; font-weight: 600; white-space: nowrap; }
+
+.vt-setup { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+.vt-setup__head { display: flex; flex-direction: column; gap: .4rem; }
+.vt-field { margin: 0; padding: 1rem 1.1rem; border: 1px solid #e3ded2; border-radius: 18px; background: #fff; display: flex; flex-direction: column; gap: .7rem; }
+.vt-field legend { padding: 0 .35rem; font-weight: 650; font-size: 1.1rem; }
+.vt-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vt-chip { min-height: 48px; padding: .45rem 1rem; border: 2px solid #e1dbcf; border-radius: 999px; background: #fbfaf6; color: #34413f; font: inherit; font-weight: 600; cursor: pointer; }
+.vt-chip[aria-pressed="true"] { border-color: #8bb6aa; background: #e3f0e6; }
+.vt-chip--soft { min-height: 40px; font-weight: 500; font-size: .95rem; }
+.vt-chip:focus-visible, .vt-number:focus-visible, .vt-text:focus-visible { outline: none; box-shadow: 0 0 0 4px #f2d9a6; }
+.vt-inline { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; color: #5c6866; }
+.vt-setup input.vt-number { width: 6rem; flex: none; min-height: 48px; padding: .4rem .6rem; border: 1px solid #ddd7ca; border-radius: 12px; font: inherit; font-size: 1.1rem; }
+.vt-text { width: 100%; min-height: 48px; padding: .5rem .8rem; border: 1px solid #ddd7ca; border-radius: 12px; font: inherit; }
+.vt-option, .vt-check { display: flex; align-items: flex-start; gap: .65rem; cursor: pointer; }
+.vt-option input, .vt-check input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; accent-color: #5b8c85; flex: none; }
+.vt-option span { display: flex; flex-direction: column; }
+.vt-hint { margin: 0; color: #6b7775; font-size: .92rem; font-weight: 400; }
+
+.vt-clock { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(.5rem, 2vh, 1rem); }
+.vt-disk-wrap { width: min(90vw, 560px, calc(100dvh - 340px)); min-width: 200px; aspect-ratio: 1; flex: none; }
+.vt-disk { width: 100%; height: 100%; display: block; }
+.vt-disk__face { fill: #fbfaf6; stroke: #e1dbcf; stroke-width: 6; transition: fill 1.2s ease; }
+.vt-disk__tick { stroke: #cfc8b8; stroke-width: 4; stroke-linecap: round; }
+.vt-disk__sector { transition: fill .6s linear; }
+.vt-disk__knob { fill: #ffffff; stroke: #cfc8b8; stroke-width: 3; }
+.vt-disk.is-done .vt-disk__face { fill: #e8a091; stroke: #dc8f80; }
+.vt-disk.is-glowing { animation: vt-glow 3.2s ease-in-out infinite; }
+@keyframes vt-glow { 0%, 100% { opacity: 1; } 50% { opacity: .78; } }
+.vt-numbers { margin: 0; font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 700; color: #4c5b59; font-variant-numeric: tabular-nums; }
+.vt-status { margin: 0; min-height: 1.4em; font-size: clamp(1.1rem, 2.6vw, 1.4rem); color: #6b7775; font-weight: 600; }
+.vt-status--done { font-size: clamp(1.5rem, 4.4vw, 2.3rem); color: #7a4632; }
+.vt-next { margin: 0; font-size: clamp(1.2rem, 3.2vw, 1.8rem); color: #4c5b59; text-align: center; }
+.vt-next__label { color: #6b7775; font-weight: 500; }
+.vt-after { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+@media (max-width: 640px) {
+  .vt-header { flex-wrap: wrap; padding: .5rem; }
+  .vt-header .te-controls { width: auto; flex: 1; justify-content: flex-end; gap: .35rem; }
+  .vt-peek { gap: .4rem; }
+}
+
 @media (max-width: 640px) {
   .sm-tray { gap: .5rem; padding: 3.25rem .5rem .75rem; }
   .sm-card { width: calc(50% - .25rem); max-width: 170px; padding: .5rem; }
@@ -174,5 +221,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .te-progress__fill, .te-stage, .sm-card, .sm-slot, .rs-step, .tt-card, .tt-card__front, .tt-card__back, .tt-turn { transition: none !important; }
+  .te-progress__fill, .te-stage, .sm-card, .sm-slot, .rs-step, .tt-card, .tt-card__front, .tt-card__back, .tt-turn, .vt-disk__face, .vt-disk__sector { transition: none !important; }
+  .vt-disk.is-glowing { animation: none; }
 }

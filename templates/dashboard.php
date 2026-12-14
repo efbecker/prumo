@@ -4,6 +4,7 @@
     <p class="muted">Escolha uma criança para começar uma atividade ou ver a evolução.</p>
   </div>
   <div class="header-actions">
+    <a class="btn" href="/temporizador">Relógio de espera</a>
     <a class="btn" href="/conteudos">Criar atividades</a>
     <a class="btn btn--primary" href="/criancas/nova">Adicionar criança</a>
   </div>
