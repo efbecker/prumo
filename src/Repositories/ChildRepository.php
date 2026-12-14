@@ -118,4 +118,18 @@ final class ChildRepository
             ]
         );
     }
+
+    /**
+     * Grava os relógios das atividades (children.settings.timers), por inteiro.
+     * @param array<string,mixed> $timers
+     */
+    public function saveTimers(int $childId, int $parentId, array $timers): void
+    {
+        Database::run(
+            'UPDATE children
+                SET settings = settings || jsonb_build_object(\'timers\', CAST(:timers AS jsonb))
+              WHERE id = :id AND parent_id = :pid',
+            ['timers' => json_encode((object) $timers, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'id' => $childId, 'pid' => $parentId]
+        );
+    }
 }

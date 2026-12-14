@@ -35,6 +35,8 @@ $router->post('/criancas', [ChildController::class, 'store']);
 $router->get('/criancas/{id}/editar', [ChildController::class, 'edit']);
 $router->post('/criancas/{id}', [ChildController::class, 'update']);
 $router->post('/criancas/{id}/excluir', [ChildController::class, 'destroy']);
+$router->get('/criancas/{id}/relogio', [ChildController::class, 'timers']);
+$router->post('/criancas/{id}/relogio', [ChildController::class, 'saveTimers']);
 $router->get('/criancas/{id}/evolucao', [ChildController::class, 'report']);
 $router->get('/criancas/{id}/evolucao.csv', [ChildController::class, 'exportCsv']);
 

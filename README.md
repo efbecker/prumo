@@ -184,6 +184,13 @@ Temporizador visual para transições e esperas do dia a dia, acessível pelo pa
 - **Alerta final configurável:** som suave (três notas baixas) ou só visual, com vibração opcional. Sem tique-taque e sem piscar.
 - **O que vem depois** (opcional): "Depois: Passear" durante a espera, "Agora: Passear" no fim.
 - Pausar, +1 minuto, tela cheia, tela sempre acesa (Wake Lock) e "Segure para encerrar". Preferências ficam no aparelho (localStorage).
+- **Ampulheta animada** (`Hourglass.js`) como alternativa ao disco, ótima para esperas de 1 a 5 minutos: vira devagar no início e a areia desce em fio contínuo.
+
+### Relógio nas atividades (`/criancas/{id}/relogio`)
+
+- Por criança, o adulto define quantos minutos cada atividade dura (relógio ou ampulheta) e o que vem depois: outra atividade do Prumo ou um texto livre ("Lanche"). Fica em `children.settings.timers`.
+- O relógio aparece pequeno na barra do alto assim que a atividade começa (`ActivityTimer.js`, ligado em `games/common.js`). Se a atividade termina antes, ele some.
+- Quando o tempo acaba, uma tela calma mostra "Acabou o tempo!" e a figura do que vem depois, com o botão "Ir para: …", que abre a próxima atividade direto (`?atividade=<chave>`).
 
 ## Desenvolvimento local
 

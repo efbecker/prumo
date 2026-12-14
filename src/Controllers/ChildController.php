@@ -7,6 +7,7 @@ namespace Prumo\Controllers;
 use Prumo\Core\Session;
 use Prumo\Core\View;
 use Prumo\Games\ActivityCatalog;
+use Prumo\Games\ActivityTimers;
 use Prumo\Repositories\ActivitySessionRepository;
 use Prumo\Repositories\ChildRepository;
 use Prumo\Repositories\MediaRepository;
@@ -79,6 +80,30 @@ final class ChildController extends Controller
         $this->children->delete($id, (int) $child['parent_id']);
         Session::flash('success', 'Perfil excluído, com todo o histórico e as mídias.');
         $this->redirect('/painel');
+    }
+
+    /** Relógio nas atividades: tempo de cada atividade e o que vem depois. */
+    public function timers(int $id): void
+    {
+        $child = $this->owned($id);
+        $this->view('children/timers', [
+            'title'   => 'Relógio nas atividades',
+            'child'   => $child,
+            'catalog' => ActivityTimers::catalog((int) $child['parent_id']),
+            'timers'  => is_array($child['settings']['timers'] ?? null) ? $child['settings']['timers'] : [],
+            'kinds'   => ActivityTimers::KINDS,
+        ]);
+    }
+
+    public function saveTimers(int $id): void
+    {
+        $child = $this->owned($id);
+        $catalog = ActivityTimers::catalog((int) $child['parent_id']);
+        $timers = ActivityTimers::fromInput($this->request->post('timers'), $catalog);
+        $this->children->saveTimers($id, (int) $child['parent_id'], $timers);
+        $n = count($timers);
+        Session::flash('success', $n === 0 ? 'Nenhuma atividade com relógio.' : ($n === 1 ? '1 atividade com relógio.' : $n . ' atividades com relógio.'));
+        $this->redirect('/criancas/' . $id . '/relogio');
     }
 
     public function report(int $id): void

@@ -7,6 +7,7 @@ namespace Prumo\Controllers;
 use Prumo\Core\Csrf;
 use Prumo\Core\View;
 use Prumo\Games\ActivityCatalog;
+use Prumo\Games\ActivityTimers;
 use Prumo\Games\Modules;
 use Prumo\Repositories\ActivitySessionRepository;
 use Prumo\Repositories\ChildRepository;
@@ -53,6 +54,11 @@ final class GameController extends Controller
             return;
         }
         $info = Modules::get($module);
+        $activities = ActivityCatalog::forModule($module, (int) $user['id']);
+        // Abrir direto uma atividade (ponte do relógio: "Agora: …").
+        $autostart = $this->request->query('atividade', '');
+        $autostart = is_string($autostart) ? $autostart : '';
+        $autostart = in_array($autostart, array_map(static fn ($a) => (string) $a['key'], $activities), true) ? $autostart : null;
 
         $config = [
             'module' => $module,
@@ -64,7 +70,9 @@ final class GameController extends Controller
                 'voice'          => (bool) $child['voice_enabled'],
                 'progress'       => $child['settings'][$module] ?? new \stdClass(),
             ],
-            'activities' => ActivityCatalog::forModule($module, (int) $user['id']),
+            'activities' => $activities,
+            'autostart'  => $autostart,
+            'timers'     => ActivityTimers::forGame($child['settings'], $module, (int) $child['id'], (int) $user['id']) ?: new \stdClass(),
             'media'      => (new MediaService())->mapForChild($childId, (int) $user['id']) ?: new \stdClass(),
             'endpoint'   => '/api/criancas/' . $childId . '/sessoes',
             'exitUrl'    => '/painel',

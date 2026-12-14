@@ -48,6 +48,7 @@
         <footer class="child-card__actions">
           <a href="/criancas/<?= (int) $c['id'] ?>/evolucao">Evolução</a>
           <a href="/criancas/<?= (int) $c['id'] ?>/midias">Fotos e voz</a>
+          <a href="/criancas/<?= (int) $c['id'] ?>/relogio">Relógio</a>
           <a href="/criancas/<?= (int) $c['id'] ?>/editar">Ajustes</a>
         </footer>
       </article>

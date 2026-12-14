@@ -11,12 +11,11 @@
  * tela da criança. O adulto pode espiar o tempo restante no botão "Ver tempo".
  */
 import { el } from '../engine/TherapeuticEngine.js';
-import { BUDDIES, ClockFace, STYLES, THEMES, reducedMotion } from './ClockFace.js';
+import { BUDDIES, STYLES, THEMES, reducedMotion } from './ClockFace.js';
+import { KINDS, LOOK_DEFAULTS, LOOK_KEY as STORE_KEY, createFace } from './faces.js';
 
-const STORE_KEY = 'prumo:timer';
 const PRESETS = [1, 2, 3, 5, 10, 15, 20, 30];
 const SUGGESTIONS = ['Passear', 'Lanche', 'Brincar', 'Banho', 'Hora de dormir', 'O bolo ficar pronto'];
-const LOOK_DEFAULTS = { theme: 'lilas', shape: 'redondo', style: 'arcoiris', buddy: 'pato', dialNumbers: true };
 
 function formatClock(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -136,14 +135,19 @@ class VisualTimer {
     const canVibrate = typeof navigator.vibrate === 'function';
 
     // Aparência, com prévia ao vivo do relógio.
-    const look = { theme: p.theme, shape: p.shape, style: p.style, buddy: p.buddy, dialNumbers: p.dialNumbers };
-    const preview = new ClockFace(look);
+    const look = { theme: p.theme, shape: p.shape, style: p.style, buddy: p.buddy, dialNumbers: p.dialNumbers, kind: p.kind };
+    let preview = createFace(look);
+    const previewBox = el('div', { class: 'vt-look__preview' }, preview.svg);
+    const rebuildPreview = () => {
+      preview = createFace(look);
+      previewBox.replaceChildren(preview.svg);
+      refreshPreview();
+    };
     const refreshPreview = () => {
       preview.setScale(Number(minutesInput.value) || 5);
       preview.setProgress(0.75);
       preview.set((Number(minutesInput.value) || 5) * 60_000 * 0.75);
     };
-    preview.setLook(look);
     refreshPreview();
     minutesInput.addEventListener('input', refreshPreview);
     presetButtons.forEach((b) => b.addEventListener('click', refreshPreview));
@@ -154,19 +158,21 @@ class VisualTimer {
         onclick: () => {
           look[key] = value;
           buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(options)[i] === value)));
-          preview.setLook(look);
-          refreshPreview();
+          rebuildPreview();
         },
       }, labelOf(options[value])));
       return el('div', { class: 'vt-chips' }, buttons);
     };
     const dialNumbers = el('input', { type: 'checkbox', id: 'vt-dial', checked: !!look.dialNumbers });
-    dialNumbers.addEventListener('change', () => { look.dialNumbers = dialNumbers.checked; preview.setLook(look); refreshPreview(); });
+    dialNumbers.addEventListener('change', () => { look.dialNumbers = dialNumbers.checked; rebuildPreview(); });
 
     const appearance = el('fieldset', { class: 'vt-field vt-look' },
       el('legend', {}, 'Aparência do relógio'),
-      el('div', { class: 'vt-look__preview' }, preview.svg),
+      previewBox,
       el('div', { class: 'vt-look__options' },
+        el('p', { class: 'vt-look__label' }, 'Tipo'),
+        choice('kind', KINDS, (t) => t),
+        el('p', { class: 'vt-hint' }, 'A ampulheta é ótima para esperas curtas, de 1 a 5 minutos.'),
         el('p', { class: 'vt-look__label' }, 'Cor'),
         choice('theme', THEMES, (t) => t.name, 'vt-swatch'),
         el('p', { class: 'vt-look__label' }, 'Formato'),
@@ -245,7 +251,7 @@ class VisualTimer {
 
   buildClock() {
     const p = this.prefs;
-    this.face = new ClockFace({ theme: p.theme, shape: p.shape, style: p.style, buddy: p.buddy, dialNumbers: p.dialNumbers });
+    this.face = createFace({ theme: p.theme, shape: p.shape, style: p.style, buddy: p.buddy, dialNumbers: p.dialNumbers, kind: p.kind });
     this.face.setScale(this.total / 60_000);
     this.face.setProgress(1);
     this.face.set(0);
