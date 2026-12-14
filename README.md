@@ -173,6 +173,16 @@ Atividades: arrumar a mochila, montar a torre de blocos, plantar uma semente e f
 - O estágio sobe após uma sequência sem erros e desce após 3 erros ou mais. Estágio e nível de apoio ficam salvos no perfil para a próxima sessão.
 - Ao completar cada sequência, a narração recapitula: "primeiro…, depois…, por último…".
 
+## Relógio de espera (`/temporizador`)
+
+Temporizador visual para transições e esperas do dia a dia, acessível pelo painel e pelo menu.
+
+- **Disco regressivo** (estilo Time Timer): o setor colorido encolhe no sentido anti-horário até sumir. Cores de semáforo suaves: verde, amarelo nos últimos 25% e vermelho quando acaba.
+- **Sem números para a criança** por padrão; o adulto espia o tempo restante no botão "Ver tempo" (ou liga "Mostrar os minutos").
+- **Alerta final configurável:** som suave (três notas baixas) ou só visual, com vibração opcional. Sem tique-taque e sem piscar.
+- **O que vem depois** (opcional): "Depois: Passear" durante a espera, "Agora: Passear" no fim.
+- Pausar, +1 minuto, tela cheia, tela sempre acesa (Wake Lock) e "Segure para encerrar". Preferências ficam no aparelho (localStorage).
+
 ## Desenvolvimento local
 
 ```bash

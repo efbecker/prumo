@@ -11,6 +11,7 @@ use Prumo\Controllers\DashboardController;
 use Prumo\Controllers\GameController;
 use Prumo\Controllers\MediaController;
 use Prumo\Controllers\PasswordController;
+use Prumo\Controllers\TimerController;
 use Prumo\Core\Router;
 
 $router = new Router();
@@ -59,6 +60,9 @@ $router->get('/criancas/{child}/jogar/detetive', [GameController::class, 'detect
 $router->get('/criancas/{child}/jogar/pausa-calma', [GameController::class, 'calm']);
 $router->get('/criancas/{child}/jogar/turnos', [GameController::class, 'turns']);
 $router->post('/api/criancas/{child}/sessoes', [GameController::class, 'storeSession']);
+
+// Relógio de espera (temporizador visual)
+$router->get('/temporizador', [TimerController::class, 'index']);
 
 // Administração
 $router->get('/admin/branding', [AdminBrandingController::class, 'show']);
